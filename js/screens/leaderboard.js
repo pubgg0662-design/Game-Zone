@@ -40,7 +40,7 @@
       '<div class="page-head__text">' +
       '<p class="kicker">High scores</p>' +
       '<h1 id="board-title">The board</h1>' +
-      '<p>Top ' + limit + ' on each board, saved on this exhibition laptop. The overall board counts only players with all four games.</p>' +
+      '<p>Each board shows up to ' + limit + ' entries. Game boards include every player with a saved best score for that game. The overall board includes only players with a saved best score in all four games. Scores stay on this laptop.</p>' +
       '</div>' +
       '<div class="select__meta"><span class="chip">' + (summary && !ach.eligible ? 'Partial total' : 'Your total') + '</span>' +
       '<b>' + (summary ? ach.total : '—') + '</b><span class="dim">/ 400</span>' +
@@ -104,7 +104,7 @@
       var state = GZ.db.getState();
       var rows = GZ.leaderboard.overall(state, { limit: limit });
       titleEl.textContent = 'Overall board';
-      subEl.textContent = 'Best four scores added together. Top ' + limit + '. Players with fewer than four games are listed below as in progress.';
+      subEl.textContent = 'Combined total of each player’s four best game scores. Showing up to ' + limit + ' complete players; incomplete players appear below.';
 
       if (!rows.length) {
         tableWrap.innerHTML = emptyState(
@@ -136,7 +136,7 @@
       progressWrap.innerHTML =
         '<div class="progress-board__head">' +
         '<h2>In progress</h2>' +
-        '<p>Partial totals are not ranked on the overall board. Each visitor below still needs more games.</p>' +
+        '<p>Partial totals are not ranked on the overall board. Each player below is missing a saved best score in at least one game.</p>' +
         '</div>' +
         '<div class="table-wrap">' +
         head([{ label: 'Player' }, { label: 'Games' }, { label: 'Missing' }, { label: 'Partial total', right: true }]) +
@@ -154,7 +154,7 @@
       var state = GZ.db.getState();
       var rows = GZ.leaderboard.game(state, gameId, { limit: limit });
       titleEl.textContent = SHORT[gameId] + ' board';
-      subEl.textContent = 'Best ' + SHORT[gameId] + ' score per player. Faster runs win ties. Top ' + limit + '.';
+      subEl.textContent = 'Each player’s best ' + SHORT[gameId] + ' score. Faster runs rank higher when scores tie. Showing up to ' + limit + ' players.';
       progressWrap.hidden = true;
       progressWrap.innerHTML = '';
 
@@ -167,7 +167,7 @@
         return;
       }
       tableWrap.innerHTML = head([
-        { label: 'Rank' }, { label: 'Player' }, { label: 'Score', right: true }, { label: 'Time' }, { label: 'Set' }
+        { label: 'Rank' }, { label: 'Player' }, { label: 'Score', right: true }, { label: 'Time' }, { label: 'Achieved' }
       ]) + rows.map(function (row) {
         return '<tr>' +
           '<td class="col-rank">' + row.rank + '</td>' +
