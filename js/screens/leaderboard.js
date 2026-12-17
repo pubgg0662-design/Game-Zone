@@ -247,6 +247,12 @@
     fileInput.addEventListener('change', function () {
       var file = fileInput.files && fileInput.files[0];
       if (!file) return;
+      var maxImportBytes = GZ.backupService.MAX_IMPORT_BYTES;
+      if (typeof file.size === 'number' && file.size > maxImportBytes) {
+        importErrors('Import failed', ['This file is larger than 10 MB. Choose a smaller GAMEZONE backup.']);
+        fileInput.value = '';
+        return;
+      }
       readFile(file).then(function (text) {
         var parsed;
         try {
