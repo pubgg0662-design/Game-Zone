@@ -1,4 +1,4 @@
-/* Game run repository: completed runs only, unique ids, bounded history. */
+/* Game run repository: completed runs only and unique ids. History is pruned after best-score references are updated. */
 (function (root) {
   'use strict';
   var GZ = (root.GZ = root.GZ || {});
@@ -28,7 +28,6 @@
     add: function (doc, run) {
       if (GZ.repos.runs.exists(doc, run.id)) throw new Error('This run was already saved.');
       doc.runs.push(run);
-      GZ.repos.runs.prune(doc);
       return run;
     },
 
