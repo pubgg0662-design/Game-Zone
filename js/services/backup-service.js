@@ -129,7 +129,7 @@
         return summary;
       }
 
-      var playerIds = {};
+      var playerIds = Object.create(null);
       doc.players.forEach(function (player) { playerIds[player.id] = true; });
       incoming.players.forEach(function (player) {
         if (playerIds[player.id]) return;
@@ -138,7 +138,7 @@
         summary.playersAdded++;
       });
 
-      var sessionIds = {};
+      var sessionIds = Object.create(null);
       doc.sessions.forEach(function (session) { sessionIds[session.id] = true; });
       incoming.sessions.forEach(function (session) {
         if (sessionIds[session.id]) return;
@@ -147,7 +147,7 @@
         summary.sessionsAdded++;
       });
 
-      var runIds = {};
+      var runIds = Object.create(null);
       doc.runs.forEach(function (run) { runIds[run.id] = true; });
       incoming.runs.forEach(function (run) {
         if (runIds[run.id]) return;
