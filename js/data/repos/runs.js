@@ -1,4 +1,4 @@
-/* Game run repository: completed runs only, unique ids, bounded history. */
+/* Game run repository: completed runs only and unique ids. History is pruned after best-score references are updated. */
 (function (root) {
   'use strict';
   var GZ = (root.GZ = root.GZ || {});
@@ -17,27 +17,21 @@
       return !!GZ.repos.runs.get(doc, id);
     },
 
-    listByPlayer: function (doc, playerId) {
-      return doc.runs.filter(function (run) { return run.playerId === playerId; });
-    },
-
-    listBySession: function (doc, sessionId) {
-      return doc.runs.filter(function (run) { return run.sessionId === sessionId; });
-    },
-
     add: function (doc, run) {
       if (GZ.repos.runs.exists(doc, run.id)) throw new Error('This run was already saved.');
       doc.runs.push(run);
-      GZ.repos.runs.prune(doc);
+      /* Keep the new row until scoringService has attached any best-score link. */
+      GZ.repos.runs.prune(doc, run.id);
       return run;
     },
 
     /* Keeps history bounded by removing the oldest runs that are not any
        player's current best run. Best runs and leaderboard data are never pruned. */
-    prune: function (doc) {
+    prune: function (doc, preserveRunId) {
       var limit = config.MAX_RUNS_STORED || 500;
       if (doc.runs.length <= limit) return 0;
-      var protectedIds = {};
+      var protectedIds = Object.create(null);
+      if (preserveRunId) protectedIds[preserveRunId] = true;
       doc.bestScores.forEach(function (best) {
         if (best.bestRunId) protectedIds[best.bestRunId] = true;
       });

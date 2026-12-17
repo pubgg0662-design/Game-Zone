@@ -1,4 +1,4 @@
-/* Reflex Rush scoring (rules version reflex-v2.0).
+/* Reflex Rush scoring (active rules version reflex-v2.1).
    Each valid attempt earns:
      round(pointsPerAttempt × clamp((maxMeasureMs − ms) / (maxMeasureMs − targetMs), 0, 1))
    targetMs or faster gets the full pointsPerAttempt; maxMeasureMs or slower gets 0.

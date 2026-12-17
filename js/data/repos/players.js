@@ -18,13 +18,6 @@
       return null;
     },
 
-    findByNickname: function (doc, nickname) {
-      var wanted = String(nickname || '').toLowerCase();
-      return doc.players.filter(function (player) {
-        return player.nickname.toLowerCase() === wanted;
-      });
-    },
-
     create: function (doc, options) {
       var opts = options || {};
       var cleaned = U.cleanNickname(opts.nickname);

@@ -58,8 +58,18 @@
         at: run.completedAt
       });
 
-      session.lastActivityAt = run.completedAt;
-      player.updatedAt = run.completedAt;
+      /* Prune only after the best-score row points to the new run. Otherwise,
+         a full history can delete the run that is about to become the record. */
+      GZ.repos.runs.prune(doc);
+
+      /* A replayed/imported timestamp must not move a visitor's activity
+         clock backwards; the session starts no earlier than the visit itself. */
+      if (Date.parse(run.completedAt) > Date.parse(session.lastActivityAt)) {
+        session.lastActivityAt = run.completedAt;
+      }
+      if (Date.parse(run.completedAt) > Date.parse(player.updatedAt)) {
+        player.updatedAt = run.completedAt;
+      }
 
       return {
         run: U.clone(run),

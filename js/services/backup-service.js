@@ -11,16 +11,57 @@
 
   function exportBackup() {
     var state = GZ.db.getState();
+    var players = U.clone(state.players);
+    var runs = U.clone(state.runs);
+    var bestScores = U.clone(state.bestScores);
+    var playerById = Object.create(null);
+    players.forEach(function (player) { playerById[player.id] = player; });
+
+    /* Older v1 imports could contain a best score without its original run.
+       Give that historical score a matching synthetic run in the export so
+       every imported best is now backed by a verifiable completed run. */
+    bestScores.forEach(function (best) {
+      if (best.bestRunId) {
+        var linked = runs.filter(function (run) { return run.id === best.bestRunId; })[0];
+        if (!linked || linked.playerId !== best.playerId || linked.gameId !== best.gameId ||
+            linked.finalScore !== best.bestScore || linked.completedAt !== best.achievedAt ||
+            linked.durationMs !== best.durationMs) {
+          throw new Error('A saved best score has an invalid run reference. Export was stopped.');
+        }
+        return;
+      }
+      var owner = playerById[best.playerId];
+      if (!owner || owner.legacy !== true) {
+        throw new Error('A saved best score is missing its completed run. Export was stopped.');
+      }
+      var id = U.uid('legacy-run');
+      runs.push({
+        id: id,
+        playerId: best.playerId,
+        sessionId: null,
+        gameId: best.gameId,
+        startedAt: best.achievedAt,
+        completedAt: best.achievedAt,
+        durationMs: best.durationMs,
+        finalScore: best.bestScore,
+        maximumScore: 100,
+        metrics: { legacy: true, importedBest: true },
+        rulesVersion: 'legacy-backup-v1',
+        status: 'completed'
+      });
+      best.bestRunId = id;
+    });
+
     return {
       format: FORMAT,
       schemaVersion: config.SCHEMA_VERSION,
       appVersion: config.APP_VERSION,
       exportedAt: U.wallIso(),
       data: {
-        players: U.clone(state.players),
+        players: players,
         sessions: U.clone(state.sessions),
-        runs: U.clone(state.runs),
-        bestScores: U.clone(state.bestScores),
+        runs: runs,
+        bestScores: bestScores,
         settings: U.clone(state.settings)
       }
     };
@@ -80,6 +121,7 @@
         doc.bestScores = U.clone(incoming.bestScores);
         doc.settings = U.clone(incoming.settings);
         doc.activeSessionId = null;
+        GZ.repos.runs.prune(doc);
         summary.playersAdded = doc.players.length;
         summary.sessionsAdded = doc.sessions.length;
         summary.runsAdded = doc.runs.length;
@@ -87,7 +129,7 @@
         return summary;
       }
 
-      var playerIds = {};
+      var playerIds = Object.create(null);
       doc.players.forEach(function (player) { playerIds[player.id] = true; });
       incoming.players.forEach(function (player) {
         if (playerIds[player.id]) return;
@@ -96,7 +138,7 @@
         summary.playersAdded++;
       });
 
-      var sessionIds = {};
+      var sessionIds = Object.create(null);
       doc.sessions.forEach(function (session) { sessionIds[session.id] = true; });
       incoming.sessions.forEach(function (session) {
         if (sessionIds[session.id]) return;
@@ -105,7 +147,7 @@
         summary.sessionsAdded++;
       });
 
-      var runIds = {};
+      var runIds = Object.create(null);
       doc.runs.forEach(function (run) { runIds[run.id] = true; });
       incoming.runs.forEach(function (run) {
         if (runIds[run.id]) return;
@@ -113,11 +155,13 @@
         runIds[run.id] = true;
         summary.runsAdded++;
       });
-      GZ.repos.runs.prune(doc);
-
       incoming.bestScores.forEach(function (best) {
         var existing = GZ.repos.bestScores.find(doc, best.playerId, best.gameId);
-        if (existing && best.bestScore <= existing.bestScore) return;
+        var scoreImproved = !existing || best.bestScore > existing.bestScore;
+        var timeImproved = !!existing && best.bestScore === existing.bestScore &&
+          best.durationMs !== null &&
+          (existing.durationMs === null || best.durationMs < existing.durationMs);
+        if (existing && !scoreImproved && !timeImproved) return;
         var run = best.bestRunId ? GZ.repos.runs.get(doc, best.bestRunId) : null;
         var entry = {
           playerId: best.playerId,
@@ -125,7 +169,7 @@
           bestScore: best.bestScore,
           bestRunId: run ? best.bestRunId : null,
           achievedAt: best.achievedAt,
-          durationMs: run ? best.durationMs : best.durationMs
+          durationMs: best.durationMs
         };
         if (existing) {
           existing.bestScore = entry.bestScore;
@@ -138,6 +182,8 @@
         summary.bestsUpdated++;
       });
 
+      /* Prune only after imported best-score links have been applied. */
+      GZ.repos.runs.prune(doc);
       return summary;
     });
   }
@@ -158,6 +204,7 @@
 
   GZ.backupService = {
     FORMAT: FORMAT,
+    MAX_IMPORT_BYTES: 10 * 1024 * 1024,
     exportBackup: exportBackup,
     validateBackup: validateBackup,
     importBackup: importBackup,

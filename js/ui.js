@@ -76,7 +76,7 @@
         return (
           '<div class="hud__item"' + (item.low ? ' data-priority="low"' : '') + '>' +
           '<span class="hud__label">' + esc(item.label) + '</span>' +
-          '<span class="hud__value ' + (item.className || '') + '" data-hud="' + esc(item.key) + '">' + esc(item.value) + '</span>' +
+          '<span class="hud__value ' + esc(item.className || '') + '" data-hud="' + esc(item.key) + '">' + esc(item.value) + '</span>' +
           '</div>'
         );
       })
@@ -111,7 +111,7 @@
     var actions = (options.actions || [])
       .map(function (action, index) {
         return (
-          '<button class="btn ' + (action.variant || 'btn--ghost') + '" type="button" data-value="' + esc(action.value) + '"' +
+          '<button class="btn ' + esc(action.variant || 'btn--ghost') + '" type="button" data-value="' + esc(action.value) + '"' +
           (index === 0 ? ' data-autofocus' : '') + '>' + esc(action.label) + '</button>'
         );
       })

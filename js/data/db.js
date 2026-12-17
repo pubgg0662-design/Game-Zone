@@ -98,16 +98,10 @@
       return { ok: true, value: value, persisted: saved.ok };
     }
 
-    function replaceState(next) {
-      state = GZ.schema.sanitizeState(next, now());
-      return save();
-    }
-
     return {
       load: load,
       save: save,
       mutate: mutate,
-      replaceState: replaceState,
       getState: function () { return state; },
       notices: function () { return notices.slice(); },
       corruptCopies: function () { return corruptCopies.slice(); },

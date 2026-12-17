@@ -10,7 +10,6 @@
       name: 'Memory Match',
       skill: 'Memory and focus',
       short: 'Clear three boards of hidden pairs.',
-      blurb: 'Three boards, from 4 pairs up to 8. Match pairs before each board clock runs out and keep mistakes low.',
       max: 100,
       objective: 'Clear all three boards before each board clock runs out. Fewer mistakes and a faster round give a higher score.',
       rules: [
@@ -31,7 +30,6 @@
       name: 'Reflex Rush',
       skill: 'Reaction speed and attention',
       short: 'Five signals. Hit the yellow panel fast.',
-      blurb: 'Five attempts. The panel waits a random moment, then turns yellow. A fast reaction earns more points.',
       max: 100,
       objective: 'Hit the yellow panel as fast as you can after it appears. Do not tap early.',
       rules: [
@@ -51,7 +49,6 @@
       name: 'Brain Twister',
       skill: 'Logic and problem-solving',
       short: 'Ten puzzles. Logic, number patterns and riddles.',
-      blurb: 'Ten short puzzles from three categories, from easier to harder. Answer before each timer ends, and answer quickly for a small bonus.',
       max: 100,
       objective: 'Answer ten puzzles correctly before each timer ends.',
       rules: [
@@ -72,7 +69,6 @@
       name: 'Flag Master',
       skill: 'Geography and general knowledge',
       short: 'Name the country behind each flag.',
-      blurb: 'Ten flags from a local country set. Familiar flags come first, then moderate, then challenging.',
       max: 100,
       objective: 'Name each country from its flag before the timer ends.',
       rules: [

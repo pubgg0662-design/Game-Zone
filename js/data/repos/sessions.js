@@ -59,21 +59,6 @@
       return session;
     },
 
-    /* Derived session results: completed runs recorded in this session. */
-    summary: function (doc, id) {
-      var runs = doc.runs.filter(function (run) { return run.sessionId === id; });
-      var games = {};
-      runs.forEach(function (run) {
-        if (games[run.gameId] === undefined || run.finalScore > games[run.gameId].score) {
-          games[run.gameId] = { gameId: run.gameId, score: run.finalScore, runId: run.id };
-        }
-      });
-      return {
-        id: id,
-        completedGames: Object.keys(games),
-        results: Object.keys(games).map(function (key) { return games[key]; }),
-        runCount: runs.length
-      };
-    }
+
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,9 +1,7 @@
-/* Brain Twister scoring (rules version brain-v2.0).
-   Correct answer: basePoints, plus speedBonus when answered within speedThresholdMs.
-   Wrong or unanswered: 0 points.
-   score = round(rawPoints / (questionCount × (basePoints + speedBonus)) × 100), clamped 0…100.
-   Default: 10 questions × (8 + 2) = 100 maximum.
-   Phase 3 default speedThresholdMs: 8000 ms (rules version brain-v2.1). */
+/* Brain Twister scoring (active rules version brain-v3.0).
+   Correct answers earn basePoints, plus speedBonus within the configured time window.
+   Wrong or unanswered questions earn 0 points. The raw score is normalised to 0–100.
+   The current round has 10 questions worth up to 10 points each, with an 8-second speed window. */
 (function (root) {
   'use strict';
   var GZ = (root.GZ = root.GZ || {});

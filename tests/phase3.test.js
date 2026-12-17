@@ -332,7 +332,7 @@ test('rule configurations are centralised, versioned and total exactly 100 per g
   const e = GZ.engines;
   assert.equal(e.memoryConfig.rulesVersion, 'memory-v2.0');
   assert.equal(e.reflexConfig.rulesVersion, 'reflex-v2.1');
-  assert.equal(e.brainConfig.rulesVersion, 'brain-v2.1');
+  assert.equal(e.brainConfig.rulesVersion, 'brain-v3.0');
   assert.equal(e.flagConfig.rulesVersion, 'flag-v2.0');
 
   const m = e.memoryConfig.scoring;
