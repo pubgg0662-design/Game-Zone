@@ -80,6 +80,7 @@
         doc.bestScores = U.clone(incoming.bestScores);
         doc.settings = U.clone(incoming.settings);
         doc.activeSessionId = null;
+        GZ.repos.runs.prune(doc);
         summary.playersAdded = doc.players.length;
         summary.sessionsAdded = doc.sessions.length;
         summary.runsAdded = doc.runs.length;
@@ -113,11 +114,13 @@
         runIds[run.id] = true;
         summary.runsAdded++;
       });
-      GZ.repos.runs.prune(doc);
-
       incoming.bestScores.forEach(function (best) {
         var existing = GZ.repos.bestScores.find(doc, best.playerId, best.gameId);
-        if (existing && best.bestScore <= existing.bestScore) return;
+        var scoreImproved = !existing || best.bestScore > existing.bestScore;
+        var timeImproved = !!existing && best.bestScore === existing.bestScore &&
+          best.durationMs !== null &&
+          (existing.durationMs === null || best.durationMs < existing.durationMs);
+        if (existing && !scoreImproved && !timeImproved) return;
         var run = best.bestRunId ? GZ.repos.runs.get(doc, best.bestRunId) : null;
         var entry = {
           playerId: best.playerId,
@@ -125,7 +128,7 @@
           bestScore: best.bestScore,
           bestRunId: run ? best.bestRunId : null,
           achievedAt: best.achievedAt,
-          durationMs: run ? best.durationMs : best.durationMs
+          durationMs: best.durationMs
         };
         if (existing) {
           existing.bestScore = entry.bestScore;
@@ -138,6 +141,8 @@
         summary.bestsUpdated++;
       });
 
+      /* Prune only after imported best-score links have been applied. */
+      GZ.repos.runs.prune(doc);
       return summary;
     });
   }
@@ -158,6 +163,7 @@
 
   GZ.backupService = {
     FORMAT: FORMAT,
+    MAX_IMPORT_BYTES: 10 * 1024 * 1024,
     exportBackup: exportBackup,
     validateBackup: validateBackup,
     importBackup: importBackup,
