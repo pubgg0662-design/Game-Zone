@@ -38,13 +38,13 @@
     var cabinetLabel;
     var cabinetTag;
     if (!summary) {
-      cabinetLabel = 'No visitor yet';
-      cabinetTag = 'Start as guest or add a nickname';
+      cabinetLabel = 'Nobody here yet';
+      cabinetTag = 'Play as guest or add a nickname';
     } else if (ach.eligible) {
-      cabinetLabel = 'Your best total · 4 of 4 games';
+      cabinetLabel = 'Your best total — 4 of 4 games';
       cabinetTag = ach.achievement.name;
     } else {
-      cabinetLabel = 'Your partial total · ' + ach.gamesPlayed + ' of 4 games';
+      cabinetLabel = 'Your partial total — ' + ach.gamesPlayed + ' of 4 games';
       cabinetTag = 'Play all four games for a title';
     }
 
@@ -75,7 +75,7 @@
       '<div class="player-bar" data-player-state="' + (summary ? (ach.eligible ? 'complete' : 'partial') : 'none') + '">' +
       '<div class="player-bar__who">' +
       '<span class="player-bar__label">' + (summary ? 'Now playing' : 'Visitor') + '</span>' +
-      '<span class="player-bar__name" data-player-name>' + (summary ? GZ.ui.esc(summary.player.nickname) : 'No visitor yet') + '</span>' +
+      '<span class="player-bar__name" data-player-name>' + (summary ? GZ.ui.esc(summary.player.nickname) : 'Nobody here yet') + '</span>' +
       '<span class="player-bar__meta">' + GZ.ui.esc(playerLine) + '</span>' +
       '</div>' +
       '<button class="btn btn--small" type="button" data-open-player>' +
@@ -105,8 +105,8 @@
       '</aside>' +
       '<nav class="welcome__rail" aria-label="Games in this arcade">' + rail + '</nav>' +
       '<div class="welcome__foot">' +
-      '<p>Pick a game, read the rules, play.</p>' +
-      '<p>Four scores of 100 add up to 400</p>' +
+      '<p>Pick a game. Read the rules. Play it.</p>' +
+      '<p>Four scores of 100 make 400</p>' +
       '</div>' +
       '</section>' +
       '</div>';

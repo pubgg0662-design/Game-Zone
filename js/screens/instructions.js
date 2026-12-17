@@ -7,7 +7,7 @@
   var LISTS = {
     memory: ['Three boards: 4, 6, then 8 pairs', 'A pair stays open', 'Wrong pairs turn back and cost 2 points'],
     reflex: ['Dark panel: wait', 'Yellow panel: tap', 'Early tap: no points'],
-    brain: ['One puzzle at a time', '20 seconds per puzzle', 'Fast correct answers earn a bonus'],
+    brain: ['One puzzle at a time', '20 seconds per puzzle', 'Fast answers earn a bonus'],
     flag: ['Ten flags, familiar first', 'Four country names', '12 to 16 seconds per flag']
   };
 
@@ -75,7 +75,7 @@
       '<a class="back-link" href="#/games">' + GZ.art.icon('arrowLeft') + 'All games</a>' +
       '<div class="brief__grid">' +
       '<div class="brief__text">' +
-      '<p class="kicker">Game ' + (index + 1) + ' of 4, up to 100 points</p>' +
+      '<p class="kicker">Game ' + (index + 1) + ' of 4 · up to 100 points</p>' +
       '<div class="brief__title"><h1 id="brief-title">' + GZ.ui.esc(game.name) + '</h1>' +
       (hasBest ? '<span class="chip chip--soft">Your best ' + best + ' / 100</span>' : '') + '</div>' +
       '<p class="brief__objective">' + GZ.ui.esc(game.objective) + '</p>' +

@@ -192,7 +192,7 @@
       '<div class="gz-dialog__panel">' +
       '<p class="kicker">Visitor</p>' +
       '<h2>Who is playing?</h2>' +
-      '<p>Add a nickname or initials. It stays on this laptop, and no account is needed. Do not use your full real name.</p>' +
+      '<p>Add a nickname or initials. It stays on this laptop. No account needed. Do not use your full real name.</p>' +
       '<form class="player-dialog__form" data-player-form novalidate>' +
       '<label class="player-dialog__label" for="gz-nickname">Nickname or initials</label>' +
       '<input class="nick-input" id="gz-nickname" name="nickname" type="text" maxlength="12" autocomplete="off" spellcheck="false" ' +

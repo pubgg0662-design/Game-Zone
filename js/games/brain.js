@@ -84,7 +84,7 @@
       kindEl.textContent = LABELS[s.question.category] || s.question.category;
       indexEl.textContent = 'Puzzle ' + s.indexNumber + ' of ' + s.questionCount;
       questionEl.textContent = s.question.text;
-      feedback.textContent = 'Choose an answer. Keys 1 to 4 work too.';
+      feedback.textContent = 'Pick an answer. Keys 1 to 4 work too.';
       feedback.dataset.tone = '';
       answers.innerHTML = s.options.map(function (option, index) {
         return (

@@ -36,7 +36,7 @@
 
     var metaTag = '';
     if (summary && ach.eligible) metaTag = '<span class="tag">' + GZ.ui.esc(ach.achievement.name) + '</span>';
-    else if (summary) metaTag = '<span class="tag">Partial · ' + ach.gamesPlayed + ' of 4</span>';
+    else if (summary) metaTag = '<span class="tag">Partial — ' + ach.gamesPlayed + ' of 4</span>';
 
     root.innerHTML =
       '<div class="shell">' +
@@ -46,7 +46,7 @@
       '<p>Every game is worth 100 points. Your best four scores add up to a total out of 400.</p>' +
       '<p class="select__visitor">' + (summary
         ? 'Playing as <b>' + GZ.ui.esc(summary.player.nickname) + '</b>.'
-        : 'No visitor yet. A guest visit starts when you start a game. <button class="link-btn" type="button" data-open-player>Enter a nickname</button>') +
+        : 'Nobody here yet. A guest visit starts when you start a game. <button class="link-btn" type="button" data-open-player>Enter a nickname</button>') +
       '</p></div>' +
       '<div class="select__meta">' +
       '<span class="chip">' + (summary && !ach.eligible ? 'Partial total' : 'Best total') + '</span>' +

@@ -102,14 +102,14 @@
       '<div class="result__main">' +
       '<p class="result__game">' +
       '<span class="chip chip--soft"><i class="chip__dot"></i>' + GZ.ui.esc(game.name) + '</span>' +
-      '<span>Round complete</span><span class="tag">v2.0</span>' +
+      '<span>Round over</span><span class="tag">v2.0</span>' +
       '</p>' +
       '<h1 class="sr-only" id="result-title">' + GZ.ui.esc(game.name) + ' result</h1>' +
       '<p class="result__score"><span class="sr-only">Your score: </span><span>' + result.score + '</span>' +
       '<small aria-hidden="true">/100</small><span class="sr-only"> out of 100</span></p>' +
       '<div class="result__flagline">' +
       (flag ? '<span class="result__newbest">' + GZ.art.icon('spark') + GZ.ui.esc(flag) + '</span>' : '') +
-      '<span class="result__best">Your best <b>' + result.best + '</b> / 100</span>' +
+      '<span class="result__best">Best <b>' + result.best + '</b> / 100</span>' +
       (result.previousBest !== null && result.previousBest !== undefined && result.previousBest > 0
         ? '<span class="dim">Previous best ' + result.previousBest + '</span>' : '') +
       '</div>' +

@@ -92,7 +92,7 @@
   --lift-lg: 7px 7px 0 var(--ink);
   --lift-dark: 4px 4px 0 rgba(0, 0, 0, 0.5);
 
-  /* Motion */
+  /* ===== Animation ===== */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --t-fast: 120ms;

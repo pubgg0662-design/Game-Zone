@@ -720,12 +720,13 @@ dialog.gz-dialog[open] { animation: dialog-in var(--t-base) var(--ease-out) both
   font-size: 17px;
   letter-spacing: -0.015em;
   overflow-wrap: anywhere;
+  animation: hud-in 420ms var(--ease-out) 120ms both;
 }
-.player-bar__meta { font-size: var(--text-xs); color: var(--ink-soft); }
+.player-bar__meta { font-size: var(--text-xs); color: var(--ink-soft); animation: hud-in 420ms var(--ease-out) 180ms both; }
 
 .welcome__notice:empty { display: none; }
 
-.select__visitor { font-size: var(--text-sm); color: var(--ink-soft); }
+.select__visitor { font-size: var(--text-sm); color: var(--ink-soft); margin-top: 8px; }
 
 .gz-dialog--player { width: min(100% - 32px, 480px); }
 .player-dialog__form { display: grid; gap: 8px; margin-top: 4px; }

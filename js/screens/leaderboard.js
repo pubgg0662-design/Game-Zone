@@ -40,7 +40,7 @@
       '<div class="page-head__text">' +
       '<p class="kicker">High scores</p>' +
       '<h1 id="board-title">The board</h1>' +
-      '<p>Each board lists up to ' + limit + ' players. A game board ranks players by their best score in that game. The overall board includes only players with a saved best score in all four games. Scores are stored on this laptop.</p>' +
+      '<p>Each board shows up to ' + limit + ' players. A game board ranks by best score in that game. The overall board only includes players with a saved best in all four games. Scores stay on this laptop.</p>' +
       '</div>' +
       '<div class="select__meta"><span class="chip">' + (summary && !ach.eligible ? 'Partial total' : 'Your total') + '</span>' +
       '<b>' + (summary ? ach.total : '—') + '</b><span class="dim">/ 400</span>' +
@@ -136,7 +136,7 @@
       progressWrap.innerHTML =
         '<div class="progress-board__head">' +
         '<h2>In progress</h2>' +
-        '<p>Partial totals are not ranked on the overall board. Each player below is missing a saved best score in at least one game.</p>' +
+        '<p>Partial totals are not ranked on the overall board. Each player below is still missing a best score in at least one game.</p>' +
         '</div>' +
         '<div class="table-wrap">' +
         head([{ label: 'Player' }, { label: 'Games' }, { label: 'Missing' }, { label: 'Partial total', right: true }]) +

@@ -115,6 +115,17 @@
   70% { rotate: 2deg; }
 }
 
+@keyframes timefill-tighten {
+  0% { transform: scaleX(1); }
+  100% { transform: scaleX(1); }
+}
+
+@keyframes target-pulse {
+  0%, 100% { rotate: 0deg; }
+  25% { rotate: -3deg; }
+  70% { rotate: 2deg; }
+}
+
 .mcard:disabled { cursor: default; }
 
 .memory__foot {
@@ -263,9 +274,9 @@
 .brain__segments { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; flex: 1; }
 
 .brain__segment { height: 6px; border-radius: 1px; background: var(--screen-3); border: 1px solid transparent; transition: background-color var(--t-base) ease; }
-.brain__segment[data-state="correct"] { background: var(--game); }
-.brain__segment[data-state="wrong"] { background: var(--tomato); }
-.brain__segment[data-state="now"] { background: var(--screen-dim); }
+.brain__segment[data-state="correct"] { background: var(--game); animation: segment-mark 240ms var(--ease-out); }
+.brain__segment[data-state="wrong"] { background: var(--tomato); animation: segment-mark 240ms var(--ease-out); }
+.brain__segment[data-state="now"] { background: var(--ink-soft); }
 
 .brain__clock {
   display: flex;
@@ -317,7 +328,7 @@
   transition: transform 120ms linear, background-color var(--t-base) ease;
 }
 
-.brain__timefill[data-low="true"] { background: var(--tomato); }
+.brain__timefill[data-low="true"] { background: var(--tomato); animation: timefill-tighten 300ms var(--ease-out); }
 
 .brain__index { font-size: 11.5px; color: var(--ink-soft); display: flex; justify-content: space-between; gap: 10px; }
 

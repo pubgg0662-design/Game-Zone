@@ -87,7 +87,7 @@
       flagEl.innerHTML = GZ.ui.flagImg(s.country);
       flagEl.setAttribute('aria-label', 'Flag to identify');
       feedback.dataset.tone = '';
-      feedback.textContent = 'Choose a country, or press 1 to 4.';
+      feedback.textContent = 'Pick a country, or press 1 to 4.';
       optionsEl.innerHTML = s.options.map(function (option, index) {
         return (
           '<button class="flagoption" type="button" data-option="' + index + '">' +
