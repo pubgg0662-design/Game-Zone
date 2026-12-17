@@ -197,7 +197,16 @@
       var valid = strictBest(item);
       if (!valid.ok) return;
       var best = valid.value;
-      if (!playerIndex[best.playerId]) return;
+      var owner = playerIndex[best.playerId];
+      if (!owner) return;
+      if (best.bestRunId) {
+        var bestRun = runIndex[best.bestRunId];
+        if (!bestRun || bestRun.playerId !== best.playerId || bestRun.gameId !== best.gameId ||
+            bestRun.finalScore !== best.bestScore || bestRun.completedAt !== best.achievedAt ||
+            bestRun.durationMs !== best.durationMs) return;
+      } else if (!owner.legacy) {
+        return;
+      }
       var key = best.playerId + '|' + best.gameId;
       var existing = bestIndex[key];
       if (existing) {
