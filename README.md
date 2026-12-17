@@ -1,8 +1,12 @@
-# GAMEZONE — Offline Arcade
+# GAMEZONE — Tested Offline Arcade
 
-GAMEZONE is a browser-based arcade project for a school computer exhibition. It brings four short mini-games into one application so visitors can play on a shared device, earn scores, and compare their results on a local leaderboard.
+[![GAMEZONE tests](https://github.com/pubgg0662-design/Game-Zone/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/pubgg0662-design/Game-Zone/actions/workflows/tests.yml)
 
-The project is built with **HTML, CSS, and vanilla JavaScript**. Its core gameplay and assets are designed to run locally without requiring an online account or a live game service.
+GAMEZONE is an offline, browser-based arcade built for a school computer exhibition. It brings four short games into one application so visitors can play on a shared device, earn scores, and compare their results on a local leaderboard.
+
+**Project status: tested application build — not a prototype.** The maintained `main` branch includes the security-hardening and cleanup changes, and its automated test suite runs in GitHub Actions.
+
+The application is built with **HTML, CSS, and vanilla JavaScript**. Core gameplay and assets are bundled locally; no account, cloud backend, or live game service is required.
 
 ## Games
 
@@ -20,15 +24,15 @@ The project is built with **HTML, CSS, and vanilla JavaScript**. Its core gamepl
 - Per-game scores and personal-best tracking.
 - Combined score out of **400**, calculated from a player's best result in each game.
 - Achievement titles based on the combined score.
-- Local individual-game and overall leaderboards.
-- Local persistence, backup and restore support in the application data layer.
+- Individual-game and overall local leaderboards.
+- Local persistence, backup, and restore support.
 - Bundled flag SVGs, fonts, and Brain Twister question data.
 - Sound controls, instructions, results, replay, and visitor/session flows.
-- Automated tests for game engines, scoring, storage, achievements, leaderboards, and Phase 3 integration behaviour.
+- Automated tests covering game engines, scoring, storage, achievements, leaderboards, backup validation, and integration behaviour.
 
 ## Achievement levels
 
-The combined score uses the ranges defined in the project plan:
+The combined score uses these ranges:
 
 | Combined score | Achievement |
 | ---: | --- |
@@ -39,35 +43,35 @@ The combined score uses the ranges defined in the project plan:
 | 320–379 | Master Gamer |
 | 380–400 | GAMEZONE Champion |
 
-A final combined ranking is intended for visitors who have completed all four games. Individual game boards can show a player's best result for that game.
+The overall ranking includes players who have a saved best score in all four games. Individual game boards show a player's best result for the relevant game.
 
 ## Technology
 
 - HTML5
 - CSS
 - Vanilla JavaScript
-- Browser local storage / local data adapter
-- Node.js built-in test runner for the test suite
+- Browser local storage and a local data adapter
+- Node.js built-in test runner
 
-There is no required cloud backend or account service for core gameplay. Player records and scores are stored on the device running the application.
+There is no required cloud backend or account service for core gameplay. Player records and scores are stored in the browser on the device running the application.
 
 ## Run locally
 
-The app is made from static files. From the repository root, start a local static server:
+The application is made from static files. From the repository root, start a local server:
 
 ```bash
-python3 -m http.server 8000
+python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Then open:
+Open the application at:
 
 ```text
-http://localhost:8000
+http://127.0.0.1:8000
 ```
 
-A local server is recommended for consistent browser behaviour when loading scripts and assets. Do not use a CDN or remote service as a substitute for the bundled files.
+A local server is recommended for consistent browser behaviour when loading scripts and assets. The application does not need a CDN or remote service for core gameplay.
 
-## Run tests
+## Run automated tests
 
 The test suite uses Node.js's built-in test runner:
 
@@ -84,57 +88,47 @@ node --test tests/storage.test.js
 node --test tests/phase3.test.js
 ```
 
-## Project structure
+### Latest verified automated test result
 
-```text
-.
-├── index.html
-├── assets/
-│   ├── art/
-│   ├── flags/
-│   └── fonts/
-├── css/
-│   ├── tokens.css
-│   ├── base.css
-│   ├── components.css
-│   ├── screens.css
-│   └── games.css
-├── js/
-│   ├── core/
-│   ├── data/
-│   │   ├── repos/
-│   │   └── storage/
-│   ├── engines/
-│   │   ├── memory/
-│   │   ├── reflex/
-│   │   ├── brain/
-│   │   └── flag/
-│   ├── games/
-│   ├── screens/
-│   ├── services/
-│   ├── app.js
-│   ├── store.js
-│   ├── ui.js
-│   ├── art.js
-│   └── audio.js
-└── tests/
+The GitHub Actions run on the `main` branch completed successfully on **17 December 2026**:
+
+- **115 tests passed**
+- **0 tests failed**
+- **0 tests skipped**
+
+[View the successful GitHub Actions run](https://github.com/pubgg0662-design/Game-Zone/actions/runs/50058464399).
+
+The workflow runs the test suite on pushes to `main` and pull requests. Passing automated tests verifies the behaviours covered by those tests; it is not a guarantee that every browser, phone, or exhibition setup has been manually tested.
+
+## Mobile browser preview on a local network
+
+You can preview GAMEZONE on a phone without publishing it to a hosting service. Connect the laptop and phone to the same trusted Wi-Fi or phone hotspot, then run this from the repository root:
+
+```bash
+python3 -m http.server 8000 --bind 0.0.0.0
 ```
+
+Find the laptop's local network IP address:
+
+```bash
+hostname -I
+```
+
+Open `http://<laptop-ip>:8000` in the phone's browser. Keep the server running while testing. This is a local browser preview, not an Android APK; touch controls and device-specific behaviour should be checked on the target phone.
 
 ## Offline use
 
-Core gameplay is intended to work without Wi-Fi or mobile data. Keep required fonts, images, flags, questions, and scripts bundled in the project. Before an exhibition, test the complete app on the actual laptop with networking disabled, including first launch, all four games, score saving, leaderboard updates, and a browser restart.
+Core gameplay is designed to work without Wi-Fi or mobile data. Required fonts, images, flags, questions, and scripts are bundled with the project. For an exhibition, rehearse on the actual device with networking disabled and verify first launch, all four games, score saving, leaderboard updates, backup and restore, and a browser restart.
 
-## Data and privacy
+## Data, privacy, and limitations
 
-- Use a nickname, initials, or guest identity; do not collect personal contact details.
-- Scores and player records are local to the device and are not synchronised to a cloud leaderboard.
+- Use a nickname, initials, or guest identity; do not enter personal contact details.
+- Scores and player records are stored locally and are not synchronised to a cloud leaderboard.
+- Each browser profile and device has its own local records; scores do not automatically transfer between a laptop and a phone.
 - Back up local records before clearing browser data or resetting the device.
-- A local leaderboard is suitable for friendly exhibition play, not tamper-proof competitive ranking.
+- The local leaderboard is intended for friendly play. Because the application runs entirely on the user's device, a person with access to browser developer tools or local storage can alter local data; scores are not tamper-proof competitive results.
+- Backup import validation helps reject malformed or inconsistent data, but it does not turn local scores into server-verified results.
 
 ## Project status
 
-This repository contains the application source, game engines, local data, assets, and automated tests. The presence of tests does not by itself guarantee that every feature has been manually verified on the exhibition device. Run the test suite and complete an offline rehearsal before presenting GAMEZONE.
-
-## Project plan
-
-The original project was designed for a school computer exhibition: four quick games, local high scores, score-based player titles, and offline operation. See the project plan supplied separately with the project for the original requirements.
+GAMEZONE is maintained as a tested offline arcade application, not an experimental prototype. The current automated suite is green on the default branch. Manual checks should still be repeated on the specific laptop, browser, phone, or exhibition hardware that will be used, especially after changes to gameplay, storage, or layout.
