@@ -17,14 +17,6 @@
       return !!GZ.repos.runs.get(doc, id);
     },
 
-    listByPlayer: function (doc, playerId) {
-      return doc.runs.filter(function (run) { return run.playerId === playerId; });
-    },
-
-    listBySession: function (doc, sessionId) {
-      return doc.runs.filter(function (run) { return run.sessionId === sessionId; });
-    },
-
     add: function (doc, run) {
       if (GZ.repos.runs.exists(doc, run.id)) throw new Error('This run was already saved.');
       doc.runs.push(run);
