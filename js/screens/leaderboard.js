@@ -96,7 +96,7 @@
     function emptyState(title, text, href, cta) {
       return '<div class="empty">' + GZ.art.icon('trophy') +
         '<h3>' + GZ.ui.esc(title) + '</h3><p>' + GZ.ui.esc(text) + '</p>' +
-        (href ? '<a class="btn btn--primary btn--small" href="' + href + '">' + GZ.ui.esc(cta) + '</a>' : '') +
+        (href ? '<a class="btn btn--primary btn--small" href="' + GZ.ui.esc(href) + '">' + GZ.ui.esc(cta) + '</a>' : '') +
         '</div>';
     }
 
