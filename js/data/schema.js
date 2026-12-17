@@ -311,7 +311,7 @@
           errors.push('Best score ' + (index + 1) + ': the run it points to is missing or does not match.');
           return;
         }
-      } else if (!owner.legacy) {
+      } else {
         errors.push('Best score ' + (index + 1) + ': a matching completed run is required.');
         return;
       }
