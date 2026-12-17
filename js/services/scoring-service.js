@@ -58,6 +58,10 @@
         at: run.completedAt
       });
 
+      /* Prune only after the best-score row points to the new run. Otherwise,
+         a full history can delete the run that is about to become the record. */
+      GZ.repos.runs.prune(doc);
+
       session.lastActivityAt = run.completedAt;
       player.updatedAt = run.completedAt;
 
