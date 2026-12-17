@@ -40,7 +40,7 @@
       '<div class="page-head__text">' +
       '<p class="kicker">High scores</p>' +
       '<h1 id="board-title">The board</h1>' +
-      '<p>Each board shows up to ' + limit + ' entries. Game boards include every player with a saved best score for that game. The overall board includes only players with a saved best score in all four games. Scores stay on this laptop.</p>' +
+      '<p>Each board lists up to ' + limit + ' players. A game board ranks players by their best score in that game. The overall board includes only players with a saved best score in all four games. Scores are stored on this laptop.</p>' +
       '</div>' +
       '<div class="select__meta"><span class="chip">' + (summary && !ach.eligible ? 'Partial total' : 'Your total') + '</span>' +
       '<b>' + (summary ? ach.total : '—') + '</b><span class="dim">/ 400</span>' +
