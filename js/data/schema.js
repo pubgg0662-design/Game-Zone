@@ -203,9 +203,15 @@
         var bestRun = runIndex[best.bestRunId];
         if (!bestRun || bestRun.playerId !== best.playerId || bestRun.gameId !== best.gameId ||
             bestRun.finalScore !== best.bestScore || bestRun.completedAt !== best.achievedAt ||
-            bestRun.durationMs !== best.durationMs) return;
-      } else if (!owner.legacy) {
-        return;
+            bestRun.durationMs !== best.durationMs) {
+          /* Preserve older local bests whose run history was already lost.
+             Export converts these legacy rows to explicit synthetic runs.
+             Imported backups remain strict in validateData() below. */
+          best.bestRunId = null;
+          owner.legacy = true;
+        }
+      } else {
+        owner.legacy = true;
       }
       var key = best.playerId + '|' + best.gameId;
       var existing = bestIndex[key];
