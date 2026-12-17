@@ -132,7 +132,6 @@ The application includes its game scripts, question data, fonts, and artwork loc
 
 - A Content Security Policy restricts the sources from which the application can load scripts, images, fonts, and other resources.
 - Backup imports are checked for schema, record relationships, timestamps, score consistency, and file size before being accepted.
-- Local scores are not tamper-proof. A person with access to browser developer tools or local browser storage can modify data.
 - There is no server-side identity verification or score validation.
 - The automated workflow runs the Node.js test suite on Ubuntu. Other operating systems can serve the static application in a modern browser, but platform-specific behaviour should be verified on the intended devices.
 
