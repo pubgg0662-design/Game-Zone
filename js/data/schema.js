@@ -57,6 +57,10 @@
     if (!U.isIso(raw.startedAt) || !U.isIso(raw.lastActivityAt)) return bad('Session timestamps are invalid.');
     if (raw.completedAt !== null && raw.completedAt !== undefined && !U.isIso(raw.completedAt)) return bad('Session end time is invalid.');
     if (raw.status !== 'active' && raw.status !== 'ended') return bad('Session status is invalid.');
+    if (Date.parse(raw.lastActivityAt) < Date.parse(raw.startedAt) ||
+        (raw.completedAt && Date.parse(raw.completedAt) < Date.parse(raw.startedAt))) {
+      return bad('Session timestamps are out of order.');
+    }
     return ok({
       id: raw.id,
       playerId: raw.playerId,
@@ -74,6 +78,7 @@
     if (raw.sessionId !== null && (typeof raw.sessionId !== 'string' || !raw.sessionId)) return bad('Run session is invalid.');
     if (GAME_IDS.indexOf(raw.gameId) === -1) return bad('Run game is not approved.');
     if (!U.isIso(raw.startedAt) || !U.isIso(raw.completedAt)) return bad('Run timestamps are invalid.');
+    if (Date.parse(raw.completedAt) < Date.parse(raw.startedAt)) return bad('Run timestamps are out of order.');
     if (raw.status !== 'completed') return bad('Only completed runs can be stored.');
     if (!U.isIntInRange(raw.finalScore, 0, 100)) return bad('Run score must be a whole number from 0 to 100.');
     if (raw.maximumScore !== 100) return bad('Run maximum score must be 100.');
@@ -141,7 +146,7 @@
     if (typeof raw.appVersion === 'string') state.appVersion = raw.appVersion;
     state.settings = cleanSettings(raw.settings, state.settings);
 
-    var playerIndex = {};
+    var playerIndex = Object.create(null);
     (Array.isArray(raw.players) ? raw.players : []).forEach(function (item) {
       if (!U.isPlainObject(item) || typeof item.id !== 'string' || !item.id || playerIndex[item.id]) return;
       var valid = strictPlayer(item);
@@ -165,7 +170,7 @@
       }
     });
 
-    var sessionIndex = {};
+    var sessionIndex = Object.create(null);
     (Array.isArray(raw.sessions) ? raw.sessions : []).forEach(function (item) {
       var valid = strictSession(item);
       if (!valid.ok) return;
@@ -175,18 +180,19 @@
       state.sessions.push(session);
     });
 
-    var runIndex = {};
+    var runIndex = Object.create(null);
     (Array.isArray(raw.runs) ? raw.runs : []).forEach(function (item) {
       var valid = strictRun(item);
       if (!valid.ok) return;
       var run = valid.value;
       if (!playerIndex[run.playerId] || runIndex[run.id]) return;
+      if (run.sessionId && sessionIndex[run.sessionId] && sessionIndex[run.sessionId].playerId !== run.playerId) return;
       if (run.sessionId && !sessionIndex[run.sessionId]) run.sessionId = null;
       runIndex[run.id] = run;
       state.runs.push(run);
     });
 
-    var bestIndex = {};
+    var bestIndex = Object.create(null);
     (Array.isArray(raw.bestScores) ? raw.bestScores : []).forEach(function (item) {
       var valid = strictBest(item);
       if (!valid.ok) return;
@@ -228,17 +234,21 @@
     var sessions = [];
     var runs = [];
     var bests = [];
-    var playerIds = {};
-    var sessionIds = {};
-    var runIds = {};
-    var bestKeys = {};
+    var playerIds = Object.create(null);
+    var playerById = Object.create(null);
+    var sessionById = Object.create(null);
+    var runIds = Object.create(null);
+    var bestKeys = Object.create(null);
 
     function list(name, limit) {
       if (!Array.isArray(data[name])) {
         errors.push('Backup ' + name + ' list is missing.');
         return [];
       }
-      if (data[name].length > limit) errors.push('Backup ' + name + ' list is too large.');
+      if (data[name].length > limit) {
+        errors.push('Backup ' + name + ' list is too large.');
+        return [];
+      }
       return data[name];
     }
 
@@ -247,15 +257,16 @@
       if (!valid.ok) { errors.push('Player ' + (index + 1) + ': ' + valid.error); return; }
       if (playerIds[valid.value.id]) { errors.push('Player ' + (index + 1) + ': duplicate id.'); return; }
       playerIds[valid.value.id] = true;
+      playerById[valid.value.id] = valid.value;
       players.push(valid.value);
     });
 
     list('sessions', 5000).forEach(function (item, index) {
       var valid = strictSession(item);
       if (!valid.ok) { errors.push('Session ' + (index + 1) + ': ' + valid.error); return; }
-      if (sessionIds[valid.value.id]) { errors.push('Session ' + (index + 1) + ': duplicate id.'); return; }
+      if (sessionById[valid.value.id]) { errors.push('Session ' + (index + 1) + ': duplicate id.'); return; }
       if (!playerIds[valid.value.playerId]) { errors.push('Session ' + (index + 1) + ': player is missing.'); return; }
-      sessionIds[valid.value.id] = true;
+      sessionById[valid.value.id] = valid.value;
       sessions.push(valid.value);
     });
 
@@ -264,8 +275,12 @@
       if (!valid.ok) { errors.push('Run ' + (index + 1) + ': ' + valid.error); return; }
       if (runIds[valid.value.id]) { errors.push('Run ' + (index + 1) + ': duplicate id.'); return; }
       if (!playerIds[valid.value.playerId]) { errors.push('Run ' + (index + 1) + ': player is missing.'); return; }
-      if (valid.value.sessionId && !sessionIds[valid.value.sessionId]) {
+      if (valid.value.sessionId && !sessionById[valid.value.sessionId]) {
         errors.push('Run ' + (index + 1) + ': session is missing.');
+        return;
+      }
+      if (valid.value.sessionId && sessionById[valid.value.sessionId].playerId !== valid.value.playerId) {
+        errors.push('Run ' + (index + 1) + ': session belongs to a different player.');
         return;
       }
       runIds[valid.value.id] = valid.value;
@@ -275,16 +290,21 @@
     list('bestScores', 4000).forEach(function (item, index) {
       var valid = strictBest(item);
       if (!valid.ok) { errors.push('Best score ' + (index + 1) + ': ' + valid.error); return; }
-      if (!playerIds[valid.value.playerId]) { errors.push('Best score ' + (index + 1) + ': player is missing.'); return; }
+      var owner = playerById[valid.value.playerId];
+      if (!owner) { errors.push('Best score ' + (index + 1) + ': player is missing.'); return; }
       var key = valid.value.playerId + '|' + valid.value.gameId;
       if (bestKeys[key]) { errors.push('Best score ' + (index + 1) + ': duplicate player and game.'); return; }
       if (valid.value.bestRunId) {
         var run = runIds[valid.value.bestRunId];
         if (!run || run.playerId !== valid.value.playerId || run.gameId !== valid.value.gameId ||
-            run.finalScore !== valid.value.bestScore) {
+            run.finalScore !== valid.value.bestScore || run.completedAt !== valid.value.achievedAt ||
+            run.durationMs !== valid.value.durationMs) {
           errors.push('Best score ' + (index + 1) + ': the run it points to is missing or does not match.');
           return;
         }
+      } else if (!owner.legacy) {
+        errors.push('Best score ' + (index + 1) + ': a matching completed run is required.');
+        return;
       }
       bestKeys[key] = true;
       bests.push(valid.value);
