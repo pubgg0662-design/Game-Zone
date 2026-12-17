@@ -100,22 +100,6 @@ The GitHub Actions run on the `main` branch completed successfully on **17 Decem
 
 The workflow runs the test suite on pushes to `main` and pull requests. Passing automated tests verifies the behaviours covered by those tests; it is not a guarantee that every browser, phone, or exhibition setup has been manually tested.
 
-## Mobile browser preview on a local network
-
-You can preview GAMEZONE on a phone without publishing it to a hosting service. Connect the laptop and phone to the same trusted Wi-Fi or phone hotspot, then run this from the repository root:
-
-```bash
-python3 -m http.server 8000 --bind 0.0.0.0
-```
-
-Find the laptop's local network IP address:
-
-```bash
-hostname -I
-```
-
-Open `http://<laptop-ip>:8000` in the phone's browser. Keep the server running while testing. This is a local browser preview, not an Android APK; touch controls and device-specific behaviour should be checked on the target phone.
-
 ## Offline use
 
 Core gameplay is designed to work without Wi-Fi or mobile data. Required fonts, images, flags, questions, and scripts are bundled with the project. For an exhibition, rehearse on the actual device with networking disabled and verify first launch, all four games, score saving, leaderboard updates, backup and restore, and a browser restart.
