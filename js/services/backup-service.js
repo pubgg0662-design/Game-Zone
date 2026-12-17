@@ -11,16 +11,57 @@
 
   function exportBackup() {
     var state = GZ.db.getState();
+    var players = U.clone(state.players);
+    var runs = U.clone(state.runs);
+    var bestScores = U.clone(state.bestScores);
+    var playerById = Object.create(null);
+    players.forEach(function (player) { playerById[player.id] = player; });
+
+    /* Older v1 imports could contain a best score without its original run.
+       Give that historical score a matching synthetic run in the export so
+       every imported best is now backed by a verifiable completed run. */
+    bestScores.forEach(function (best) {
+      if (best.bestRunId) {
+        var linked = runs.filter(function (run) { return run.id === best.bestRunId; })[0];
+        if (!linked || linked.playerId !== best.playerId || linked.gameId !== best.gameId ||
+            linked.finalScore !== best.bestScore || linked.completedAt !== best.achievedAt ||
+            linked.durationMs !== best.durationMs) {
+          throw new Error('A saved best score has an invalid run reference. Export was stopped.');
+        }
+        return;
+      }
+      var owner = playerById[best.playerId];
+      if (!owner || owner.legacy !== true) {
+        throw new Error('A saved best score is missing its completed run. Export was stopped.');
+      }
+      var id = U.uid('legacy-run');
+      runs.push({
+        id: id,
+        playerId: best.playerId,
+        sessionId: null,
+        gameId: best.gameId,
+        startedAt: best.achievedAt,
+        completedAt: best.achievedAt,
+        durationMs: best.durationMs,
+        finalScore: best.bestScore,
+        maximumScore: 100,
+        metrics: { legacy: true, importedBest: true },
+        rulesVersion: 'legacy-backup-v1',
+        status: 'completed'
+      });
+      best.bestRunId = id;
+    });
+
     return {
       format: FORMAT,
       schemaVersion: config.SCHEMA_VERSION,
       appVersion: config.APP_VERSION,
       exportedAt: U.wallIso(),
       data: {
-        players: U.clone(state.players),
+        players: players,
         sessions: U.clone(state.sessions),
-        runs: U.clone(state.runs),
-        bestScores: U.clone(state.bestScores),
+        runs: runs,
+        bestScores: bestScores,
         settings: U.clone(state.settings)
       }
     };
