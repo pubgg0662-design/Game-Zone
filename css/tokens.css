@@ -1,0 +1,118 @@
+/* GAMEZONE design tokens — Cabinet Ink.
+   All values are deliberate; see design-system/gamezone/MASTER.md. */
+
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("../assets/fonts/bricolage-grotesque-var.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Archivo";
+  src: url("../assets/fonts/archivo-var.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Type */
+  --font-display: "Bricolage Grotesque", "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-ui: "Archivo", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+
+  --text-xs: clamp(0.72rem, 0.7rem + 0.1vw, 0.78rem);
+  --text-sm: clamp(0.845rem, 0.82rem + 0.12vw, 0.92rem);
+  --text-base: clamp(0.95rem, 0.92rem + 0.18vw, 1.0625rem);
+  --text-md: clamp(1.06rem, 1rem + 0.3vw, 1.22rem);
+  --text-lg: clamp(1.25rem, 1.12rem + 0.62vw, 1.55rem);
+  --text-xl: clamp(1.6rem, 1.35rem + 1.1vw, 2.15rem);
+  --text-2xl: clamp(2rem, 1.55rem + 2vw, 3.1rem);
+  --text-3xl: clamp(2.6rem, 1.7rem + 3.6vw, 4.6rem);
+  --text-hero: clamp(3.1rem, 1.3rem + 7.4vw, 7.4rem);
+
+  /* Surface: warm cabinet paper and ink */
+  --paper: #f2e9da;
+  --paper-raised: #fbf6eb;
+  --paper-sunk: #e4d7c1;
+  --paper-deep: #d8c8ac;
+  --ink: #16120c;
+  --ink-soft: #4e4538;
+  --ink-faint: #6c6151;
+  --line: #16120c;
+  --line-soft: rgba(22, 18, 12, 0.2);
+
+  /* Surface: phosphor screen */
+  --screen: #0d1a16;
+  --screen-2: #14251f;
+  --screen-3: #1d322a;
+  --screen-text: #f4ecde;
+  --screen-dim: #a2b6ab;
+  --screen-line: rgba(244, 236, 222, 0.18);
+
+  /* Signal colours */
+  --marigold: #f2a93b;
+  --marigold-ink: #7a4d00;
+  --marigold-soft: #fbe2b6;
+  --cobalt: #2c49d6;
+  --cobalt-ink: #1f339e;
+  --cobalt-soft: #d9defb;
+  --tomato: #e0502e;
+  --tomato-ink: #99300f;
+  --tomato-soft: #fadcd3;
+  --pine: #15705f;
+  --pine-ink: #0c574a;
+  --pine-soft: #d0eae2;
+
+  --focus: #f2a93b;
+  --danger: #b3321a;
+
+  /* Space */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+
+  /* Shape */
+  --r-xs: 2px;
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 10px;
+  --r-pill: 999px;
+
+  /* Print-style elevation */
+  --lift-sm: 2px 2px 0 var(--ink);
+  --lift: 4px 4px 0 var(--ink);
+  --lift-lg: 7px 7px 0 var(--ink);
+  --lift-dark: 4px 4px 0 rgba(0, 0, 0, 0.5);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --t-fast: 120ms;
+  --t-base: 200ms;
+  --t-slow: 320ms;
+
+  /* Layout */
+  --shell: 1420px;
+  --gutter: clamp(16px, 3vw, 40px);
+  --header-h: 68px;
+}
+
+/* Game identities. --game is the fill colour, --game-ink is text-safe on paper
+   and --game-bright is the legible accent on the dark screen. */
+.game-memory { --game: var(--cobalt); --game-ink: var(--cobalt-ink); --game-soft: var(--cobalt-soft); --game-on: var(--paper-raised); --game-bright: #94a7ff; }
+.game-reflex { --game: var(--tomato); --game-ink: var(--tomato-ink); --game-soft: var(--tomato-soft); --game-on: var(--ink); --game-bright: #ff8f72; }
+.game-brain  { --game: var(--marigold); --game-ink: var(--marigold-ink); --game-soft: var(--marigold-soft); --game-on: var(--ink); --game-bright: #ffc86b; }
+.game-flag   { --game: var(--pine); --game-ink: var(--pine-ink); --game-soft: var(--pine-soft); --game-on: var(--paper-raised); --game-bright: #5fd7c0; }
+
+[data-game="memory"] { --game: var(--cobalt); --game-ink: var(--cobalt-ink); --game-soft: var(--cobalt-soft); --game-on: var(--paper-raised); --game-bright: #94a7ff; }
+[data-game="reflex"] { --game: var(--tomato); --game-ink: var(--tomato-ink); --game-soft: var(--tomato-soft); --game-on: var(--ink); --game-bright: #ff8f72; }
+[data-game="brain"]  { --game: var(--marigold); --game-ink: var(--marigold-ink); --game-soft: var(--marigold-soft); --game-on: var(--ink); --game-bright: #ffc86b; }
+[data-game="flag"]   { --game: var(--pine); --game-ink: var(--pine-ink); --game-soft: var(--pine-soft); --game-on: var(--paper-raised); --game-bright: #5fd7c0; }

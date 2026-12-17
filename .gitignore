@@ -1,0 +1,15 @@
+# Build tools and reports
+tools/
+docs/*.md
+docs/screenshots/*.png
+
+# Project plan and design artifacts
+GAMEZONE_Offline_Arcade_Project_Plan.pdf
+design-system/gamezone/*.md
+
+# Skill data and agent tooling
+.agents/
+
+# OS artifacts
+.DS_Store
+Thumbs.db

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#F2E9DA">
+<title>GAMEZONE — Offline Arcade</title>
+<meta name="description" content="Four quick arcade games that run offline: Memory Match, Reflex Rush, Brain Twister and Flag Master. Scores are saved on this device.">
+<link rel="icon" href="assets/art/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/screens.css">
+<link rel="stylesheet" href="css/games.css">
+</head>
+<body data-view="welcome" data-game="">
+
+<a class="skip-link" href="#view">Skip to content</a>
+
+<header class="site-header" id="site-header">
+  <div class="site-header__inner">
+    <a class="brand" href="#/welcome" aria-label="GAMEZONE, home">
+      <span class="brand__badge" aria-hidden="true">GZ</span>
+      <span class="brand__text">GAMEZONE</span>
+      <span class="brand__sub">Offline arcade</span>
+    </a>
+    <div class="site-header__spacer"></div>
+    <a class="visitor-chip" href="#/welcome" data-visitor-chip title="Change visitor">
+      <span class="visitor-chip__label">Playing as</span>
+      <span class="visitor-chip__name" data-visitor-name>No visitor</span>
+    </a>
+    <a class="tourney-chip" href="#/board">
+      <span class="tourney-chip__label" data-total-label>Best total</span>
+      <span class="tourney-chip__value"><b data-total>0</b><span>/400</span></span>
+      <span class="tourney-chip__tag" data-tag>No visitor</span>
+    </a>
+    <button class="sound-toggle" id="sound-toggle" type="button" data-sound-toggle aria-pressed="true" title="Sound on">
+      <span class="sound-toggle__icon" data-sound-icon aria-hidden="true"></span>
+      <span class="sound-toggle__label" data-sound-label>Sound on</span>
+    </button>
+    <button class="btn btn--small btn--ghost new-visitor-btn" type="button" data-new-visitor>New visitor</button>
+    <a class="btn btn--small" href="#/board">High scores</a>
+  </div>
+</header>
+
+<main class="view" id="view" tabindex="-1"></main>
+
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <p>Scores stay on this laptop. No internet, no sign-in.</p>
+    <p class="site-footer__dim">GAMEZONE · school computer exhibition · four games, one board</p>
+  </div>
+</footer>
+
+<div id="dialog-root"></div>
+<div class="sr-only" id="live" role="status" aria-live="polite"></div>
+<noscript>
+  <p class="noscript">GAMEZONE needs JavaScript to run the games. Please enable JavaScript in this browser.</p>
+</noscript>
+
+<script defer src="js/core/config.js"></script>
+<script defer src="js/core/util.js"></script>
+<script defer src="js/art.js"></script>
+<script defer src="js/data/questions.js"></script>
+<script defer src="js/data/countries.js"></script>
+<script defer src="js/data.js"></script>
+<script defer src="js/data/schema.js"></script>
+<script defer src="js/data/migrations.js"></script>
+<script defer src="js/data/storage/adapter.js"></script>
+<script defer src="js/data/db.js"></script>
+<script defer src="js/data/repos/players.js"></script>
+<script defer src="js/data/repos/sessions.js"></script>
+<script defer src="js/data/repos/runs.js"></script>
+<script defer src="js/data/repos/best-scores.js"></script>
+<script defer src="js/data/repos/settings.js"></script>
+<script defer src="js/engines/memory/config.js"></script>
+<script defer src="js/engines/memory/scoring.js"></script>
+<script defer src="js/engines/memory/engine.js"></script>
+<script defer src="js/engines/reflex/config.js"></script>
+<script defer src="js/engines/reflex/scoring.js"></script>
+<script defer src="js/engines/reflex/engine.js"></script>
+<script defer src="js/engines/brain/config.js"></script>
+<script defer src="js/engines/brain/scoring.js"></script>
+<script defer src="js/engines/brain/engine.js"></script>
+<script defer src="js/engines/flag/config.js"></script>
+<script defer src="js/engines/flag/scoring.js"></script>
+<script defer src="js/engines/flag/engine.js"></script>
+<script defer src="js/services/achievement-service.js"></script>
+<script defer src="js/services/leaderboard-service.js"></script>
+<script defer src="js/services/player-service.js"></script>
+<script defer src="js/services/scoring-service.js"></script>
+<script defer src="js/services/backup-service.js"></script>
+<script defer src="js/store.js"></script>
+<script defer src="js/audio.js"></script>
+<script defer src="js/ui.js"></script>
+<script defer src="js/games/memory.js"></script>
+<script defer src="js/games/reflex.js"></script>
+<script defer src="js/games/brain.js"></script>
+<script defer src="js/games/flag.js"></script>
+<script defer src="js/screens/welcome.js"></script>
+<script defer src="js/screens/select.js"></script>
+<script defer src="js/screens/instructions.js"></script>
+<script defer src="js/screens/results.js"></script>
+<script defer src="js/screens/leaderboard.js"></script>
+<script defer src="js/app.js"></script>
+</body>
+</html>

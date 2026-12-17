@@ -1,0 +1,166 @@
+/* GAMEZONE backup, restore and full reset service.
+   Exports a versioned JSON backup. Imports are validated in full before any
+   existing record is touched, then merged or replaced after confirmation. */
+(function (root) {
+  'use strict';
+  var GZ = (root.GZ = root.GZ || {});
+  var config = GZ.config;
+  var U = GZ.util;
+
+  var FORMAT = 'gamezone-backup';
+
+  function exportBackup() {
+    var state = GZ.db.getState();
+    return {
+      format: FORMAT,
+      schemaVersion: config.SCHEMA_VERSION,
+      appVersion: config.APP_VERSION,
+      exportedAt: U.wallIso(),
+      data: {
+        players: U.clone(state.players),
+        sessions: U.clone(state.sessions),
+        runs: U.clone(state.runs),
+        bestScores: U.clone(state.bestScores),
+        settings: U.clone(state.settings)
+      }
+    };
+  }
+
+  function validateBackup(raw) {
+    if (!U.isPlainObject(raw)) return { ok: false, errors: ['The file does not contain a backup object.'], preview: null, data: null };
+    if (raw.format !== FORMAT) return { ok: false, errors: ['This file is not a GAMEZONE backup.'], preview: null, data: null };
+    if (raw.schemaVersion !== config.SCHEMA_VERSION) {
+      return { ok: false, errors: ['Backup version ' + String(raw.schemaVersion) + ' is not supported. This build reads version ' + config.SCHEMA_VERSION + '.'], preview: null, data: null };
+    }
+    var checked = GZ.schema.validateData(raw.data);
+    if (!checked.ok) return { ok: false, errors: checked.errors, preview: null, data: null };
+    var normalized = checked.value;
+    var complete = 0;
+    normalized.players.forEach(function (player) {
+      var count = normalized.bestScores.filter(function (best) { return best.playerId === player.id; }).length;
+      if (count === config.GAME_IDS.length) complete++;
+    });
+    return {
+      ok: true,
+      errors: [],
+      data: normalized,
+      preview: {
+        players: normalized.players.length,
+        sessions: normalized.sessions.length,
+        runs: normalized.runs.length,
+        bestScores: normalized.bestScores.length,
+        completedPlayers: complete
+      }
+    };
+  }
+
+  function importBackup(raw, mode) {
+    var checked = validateBackup(raw);
+    if (!checked.ok) return { ok: false, errors: checked.errors };
+    if (mode !== 'replace' && mode !== 'merge') return { ok: false, errors: ['Choose merge or replace.'] };
+
+    var incoming = checked.data;
+    return GZ.db.mutate(function (doc) {
+      var at = U.wallIso();
+      var summary = { mode: mode, playersAdded: 0, sessionsAdded: 0, runsAdded: 0, bestsUpdated: 0 };
+
+      function ended(session) {
+        var copy = U.clone(session);
+        if (copy.status === 'active') {
+          copy.status = 'ended';
+          copy.completedAt = copy.completedAt || copy.lastActivityAt || at;
+        }
+        return copy;
+      }
+
+      if (mode === 'replace') {
+        doc.players = U.clone(incoming.players);
+        doc.sessions = incoming.sessions.map(ended);
+        doc.runs = U.clone(incoming.runs);
+        doc.bestScores = U.clone(incoming.bestScores);
+        doc.settings = U.clone(incoming.settings);
+        doc.activeSessionId = null;
+        summary.playersAdded = doc.players.length;
+        summary.sessionsAdded = doc.sessions.length;
+        summary.runsAdded = doc.runs.length;
+        summary.bestsUpdated = doc.bestScores.length;
+        return summary;
+      }
+
+      var playerIds = {};
+      doc.players.forEach(function (player) { playerIds[player.id] = true; });
+      incoming.players.forEach(function (player) {
+        if (playerIds[player.id]) return;
+        doc.players.push(U.clone(player));
+        playerIds[player.id] = true;
+        summary.playersAdded++;
+      });
+
+      var sessionIds = {};
+      doc.sessions.forEach(function (session) { sessionIds[session.id] = true; });
+      incoming.sessions.forEach(function (session) {
+        if (sessionIds[session.id]) return;
+        doc.sessions.push(ended(session));
+        sessionIds[session.id] = true;
+        summary.sessionsAdded++;
+      });
+
+      var runIds = {};
+      doc.runs.forEach(function (run) { runIds[run.id] = true; });
+      incoming.runs.forEach(function (run) {
+        if (runIds[run.id]) return;
+        doc.runs.push(U.clone(run));
+        runIds[run.id] = true;
+        summary.runsAdded++;
+      });
+      GZ.repos.runs.prune(doc);
+
+      incoming.bestScores.forEach(function (best) {
+        var existing = GZ.repos.bestScores.find(doc, best.playerId, best.gameId);
+        if (existing && best.bestScore <= existing.bestScore) return;
+        var run = best.bestRunId ? GZ.repos.runs.get(doc, best.bestRunId) : null;
+        var entry = {
+          playerId: best.playerId,
+          gameId: best.gameId,
+          bestScore: best.bestScore,
+          bestRunId: run ? best.bestRunId : null,
+          achievedAt: best.achievedAt,
+          durationMs: run ? best.durationMs : best.durationMs
+        };
+        if (existing) {
+          existing.bestScore = entry.bestScore;
+          existing.bestRunId = entry.bestRunId;
+          existing.achievedAt = entry.achievedAt;
+          existing.durationMs = entry.durationMs;
+        } else {
+          doc.bestScores.push(entry);
+        }
+        summary.bestsUpdated++;
+      });
+
+      return summary;
+    });
+  }
+
+  /* Clears every visitor record and score. Settings are kept. */
+  function resetAll() {
+    return GZ.db.mutate(function (doc) {
+      var active = GZ.repos.sessions.active(doc);
+      if (active) GZ.repos.sessions.end(doc, active.id, U.wallIso());
+      doc.players = [];
+      doc.sessions = [];
+      doc.runs = [];
+      doc.bestScores = [];
+      doc.activeSessionId = null;
+      return { reset: true };
+    });
+  }
+
+  GZ.backupService = {
+    FORMAT: FORMAT,
+    exportBackup: exportBackup,
+    validateBackup: validateBackup,
+    importBackup: importBackup,
+    resetAll: resetAll
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
