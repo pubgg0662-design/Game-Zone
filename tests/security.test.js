@@ -115,6 +115,9 @@ test('special object-property names remain valid record identifiers', () => {
   });
   const checked = GZ.backupService.validateBackup(backup);
   assert.equal(checked.ok, true, checked.errors && checked.errors.join(' '));
+  const merged = GZ.backupService.importBackup(backup, 'merge');
+  assert.equal(merged.ok, true, merged.error);
+  assert.ok(GZ.db.getState().players.some((player) => player.id === playerId));
 });
 
 test('backup import size limit is explicit and fixed at 10 MiB', () => {
