@@ -62,8 +62,14 @@
          a full history can delete the run that is about to become the record. */
       GZ.repos.runs.prune(doc);
 
-      session.lastActivityAt = run.completedAt;
-      player.updatedAt = run.completedAt;
+      /* A replayed/imported timestamp must not move a visitor's activity
+         clock backwards; the session starts no earlier than the visit itself. */
+      if (Date.parse(run.completedAt) > Date.parse(session.lastActivityAt)) {
+        session.lastActivityAt = run.completedAt;
+      }
+      if (Date.parse(run.completedAt) > Date.parse(player.updatedAt)) {
+        player.updatedAt = run.completedAt;
+      }
 
       return {
         run: U.clone(run),
