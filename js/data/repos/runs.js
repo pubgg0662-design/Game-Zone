@@ -20,15 +20,18 @@
     add: function (doc, run) {
       if (GZ.repos.runs.exists(doc, run.id)) throw new Error('This run was already saved.');
       doc.runs.push(run);
+      /* Keep the new row until scoringService has attached any best-score link. */
+      GZ.repos.runs.prune(doc, run.id);
       return run;
     },
 
     /* Keeps history bounded by removing the oldest runs that are not any
        player's current best run. Best runs and leaderboard data are never pruned. */
-    prune: function (doc) {
+    prune: function (doc, preserveRunId) {
       var limit = config.MAX_RUNS_STORED || 500;
       if (doc.runs.length <= limit) return 0;
-      var protectedIds = {};
+      var protectedIds = Object.create(null);
+      if (preserveRunId) protectedIds[preserveRunId] = true;
       doc.bestScores.forEach(function (best) {
         if (best.bestRunId) protectedIds[best.bestRunId] = true;
       });
