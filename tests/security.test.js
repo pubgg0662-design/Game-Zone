@@ -60,6 +60,7 @@ test('backup validation rejects unbacked, mismatched or altered best scores', ()
 test('backup validation rejects a run attached to another player session', () => {
   const { GZ, backup } = completedBackup();
   const second = GZ.playerService.startVisit({ nickname: 'SECOND' }).value;
+  backup.data.sessions.push(second.session);
   backup.data.runs[0].sessionId = second.session.id;
   const checked = GZ.backupService.validateBackup(backup);
   assert.equal(checked.ok, false);
