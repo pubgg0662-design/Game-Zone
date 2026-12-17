@@ -1,38 +1,37 @@
-# GAMEZONE — Tested Offline Arcade
+# GAMEZONE
 
-[![GAMEZONE tests](https://github.com/pubgg0662-design/Game-Zone/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/pubgg0662-design/Game-Zone/actions/workflows/tests.yml)
+[![Automated tests](https://github.com/pubgg0662-design/Game-Zone/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/pubgg0662-design/Game-Zone/actions/workflows/tests.yml)
 
-GAMEZONE is an offline, browser-based arcade built for a school computer exhibition. It brings four short games into one application so visitors can play on a shared device, earn scores, and compare their results on a local leaderboard.
+GAMEZONE is a browser-based arcade application containing four mini-games: Memory Match, Reflex Rush, Brain Twister, and Flag Master. It is designed for offline use on a shared computer, with player profiles, local scores, achievements, and leaderboards.
 
-**Project status: tested application build — not a prototype.** The maintained `main` branch includes the security-hardening and cleanup changes, and its automated test suite runs in GitHub Actions.
-
-The application is built with **HTML, CSS, and vanilla JavaScript**. Core gameplay and assets are bundled locally; no account, cloud backend, or live game service is required.
+The application uses HTML, CSS, and vanilla JavaScript. Game logic and required assets are included in the repository. Core gameplay does not require an account, cloud backend, or external game service.
 
 ## Games
 
-| Game | How to play |
+| Game | Description |
 | --- | --- |
-| **Memory Match** | Reveal cards and find matching pairs. Higher levels introduce larger card sets. |
-| **Reflex Rush** | Wait for the signal, then react as quickly as possible. Early reactions are treated as false starts. |
-| **Brain Twister** | Solve timed logic puzzles, number patterns, and riddles across multiple difficulty levels. |
-| **Flag Master** | Identify countries from locally bundled flag artwork, with difficulty tiers. |
+| **Memory Match** | Find matching pairs across three boards with increasing numbers of pairs. |
+| **Reflex Rush** | React to a visual signal across five timed attempts. Early inputs are treated as false starts. |
+| **Brain Twister** | Answer ten timed questions covering number patterns, logic, and riddles. |
+| **Flag Master** | Identify countries from ten flags across three difficulty levels. |
 
 ## Features
 
-- Four mini-games in one arcade-style interface.
-- Local player profiles using nicknames or guest play.
+- Four independent mini-games in one application.
+- Player profiles with nickname and guest options.
 - Per-game scores and personal-best tracking.
-- Combined score out of **400**, calculated from a player's best result in each game.
-- Achievement titles based on the combined score.
-- Individual-game and overall local leaderboards.
-- Local persistence, backup, and restore support.
-- Bundled flag SVGs, fonts, and Brain Twister question data.
-- Sound controls, instructions, results, replay, and visitor/session flows.
-- Automated tests covering game engines, scoring, storage, achievements, leaderboards, backup validation, and integration behaviour.
+- Combined score out of **400**, based on the best score in each game.
+- Achievement levels based on combined score.
+- Individual-game and overall leaderboards.
+- Local data persistence.
+- Backup export, validation, import, and reset.
+- Bundled flag artwork, fonts, and question data.
+- Sound controls, instructions, results, and replay.
+- Automated tests for game engines, scoring, storage, achievements, leaderboards, backup validation, and application integration.
 
-## Achievement levels
+## Scoring and achievements
 
-The combined score uses these ranges:
+Each game has a maximum score of 100. The combined score is calculated from the player's best score in each of the four games.
 
 | Combined score | Achievement |
 | ---: | --- |
@@ -43,43 +42,60 @@ The combined score uses these ranges:
 | 320–379 | Master Gamer |
 | 380–400 | GAMEZONE Champion |
 
-The overall ranking includes players who have a saved best score in all four games. Individual game boards show a player's best result for the relevant game.
+The overall leaderboard includes players with a saved best score in all four games. Individual leaderboards show the best result for the selected game.
 
 ## Technology
 
-- HTML5
-- CSS
-- Vanilla JavaScript
-- Browser local storage and a local data adapter
-- Node.js built-in test runner
+| Technology | Purpose |
+| --- | --- |
+| HTML5 | Defines the application structure and interface elements. |
+| CSS | Controls layout, styling, responsive presentation, and animations. |
+| Vanilla JavaScript | Implements navigation, game logic, scoring, state management, and application behaviour without a frontend framework. |
+| Browser local storage | Persists player records, scores, settings, and related data on the current device and browser profile. |
+| Node.js test runner | Runs the automated test suite without requiring an additional test framework. |
+| Python HTTP server | Serves the static application files locally during development and testing. |
 
-There is no required cloud backend or account service for core gameplay. Player records and scores are stored in the browser on the device running the application.
+## Requirements
+
+- A modern browser, such as a current version of Chrome, Edge, or Firefox.
+- Python 3 for the local development server.
+- Node.js for running the automated tests.
+
+The application is made from static files and does not require a build step or package installation for normal browser use.
 
 ## Run locally
 
-The application is made from static files. From the repository root, start a local server:
+From the repository root, start the local server.
+
+**Linux and macOS**
 
 ```bash
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open the application at:
+**Windows PowerShell**
+
+```powershell
+py -m http.server 8000 --bind 127.0.0.1
+```
+
+Open the following address in a browser:
 
 ```text
 http://127.0.0.1:8000
 ```
 
-A local server is recommended for consistent browser behaviour when loading scripts and assets. The application does not need a CDN or remote service for core gameplay.
+Keep the terminal window open while using the application. Stop the server with `Ctrl+C`.
 
 ## Run automated tests
 
-The test suite uses Node.js's built-in test runner:
+The test suite uses Node.js's built-in test runner.
 
 ```bash
 node --test tests/*.test.js
 ```
 
-Run an individual test file when diagnosing a specific area:
+Individual test files can be run separately:
 
 ```bash
 node --test tests/brain.test.js
@@ -88,31 +104,63 @@ node --test tests/storage.test.js
 node --test tests/phase3.test.js
 ```
 
-### Latest verified automated test result
+## Automated test status
 
-The GitHub Actions run on the `main` branch completed successfully on **17 December 2026**:
+The GitHub Actions workflow completed successfully on the `main` branch on **17 December 2026**.
 
-- **115 tests passed**
-- **0 tests failed**
-- **0 tests skipped**
+- 115 tests passed.
+- 0 tests failed.
+- 0 tests were skipped.
 
-[View the successful GitHub Actions run](https://github.com/pubgg0662-design/Game-Zone/actions/runs/50058464399).
+[View the successful workflow run](https://github.com/pubgg0662-design/Game-Zone/actions/runs/50058464399).
 
-The workflow runs the test suite on pushes to `main` and pull requests. Passing automated tests verifies the behaviours covered by those tests; it is not a guarantee that every browser, phone, or exhibition setup has been manually tested.
+Automated tests verify the behaviours covered by the test suite. They do not replace manual testing on each target browser, operating system, or exhibition device.
 
-## Offline use
+## Offline operation
 
-Core gameplay is designed to work without Wi-Fi or mobile data. Required fonts, images, flags, questions, and scripts are bundled with the project. For an exhibition, rehearse on the actual device with networking disabled and verify first launch, all four games, score saving, leaderboard updates, backup and restore, and a browser restart.
+The application includes its game scripts, question data, fonts, and artwork locally. Core gameplay is designed to operate without an internet connection. The local server is used to serve the application files; it does not provide an online multiplayer or synchronised leaderboard service.
 
-## Data, privacy, and limitations
+## Data storage and privacy
 
-- Use a nickname, initials, or guest identity; do not enter personal contact details.
-- Scores and player records are stored locally and are not synchronised to a cloud leaderboard.
-- Each browser profile and device has its own local records; scores do not automatically transfer between a laptop and a phone.
-- Back up local records before clearing browser data or resetting the device.
-- The local leaderboard is intended for friendly play. Because the application runs entirely on the user's device, a person with access to browser developer tools or local storage can alter local data; scores are not tamper-proof competitive results.
-- Backup import validation helps reject malformed or inconsistent data, but it does not turn local scores into server-verified results.
+- Player records, scores, settings, and leaderboard data are stored in the current browser profile on the current device.
+- Data is not synchronised between devices or uploaded to a cloud leaderboard.
+- Clearing browser data or using a different browser profile may make existing records unavailable.
+- Backup export and import are provided for transferring or preserving local records.
+- Nicknames, initials, or guest identities should be used instead of personal contact information.
 
-## Project status
+## Security and limitations
 
-GAMEZONE is maintained as a tested offline arcade application, not an experimental prototype. The current automated suite is green on the default branch. Manual checks should still be repeated on the specific laptop, browser, phone, or exhibition hardware that will be used, especially after changes to gameplay, storage, or layout.
+- A Content Security Policy restricts the sources from which the application can load scripts, images, fonts, and other resources.
+- Backup imports are checked for schema, record relationships, timestamps, score consistency, and file size before being accepted.
+- Local scores are not tamper-proof. A person with access to browser developer tools or local browser storage can modify data.
+- There is no server-side identity verification or score validation.
+- The automated workflow runs the Node.js test suite on Ubuntu. Other operating systems can serve the static application in a modern browser, but platform-specific behaviour should be verified on the intended devices.
+
+## Project structure
+
+```text
+.
+├── index.html
+├── assets/
+│   ├── art/
+│   ├── flags/
+│   └── fonts/
+├── css/
+│   ├── tokens.css
+│   ├── base.css
+│   ├── components.css
+│   ├── screens.css
+│   └── games.css
+├── js/
+│   ├── core/
+│   ├── data/
+│   ├── engines/
+│   ├── games/
+│   ├── screens/
+│   ├── services/
+│   ├── app.js
+│   ├── store.js
+│   ├── ui.js
+│   └── audio.js
+└── tests/
+```
