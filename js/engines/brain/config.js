@@ -13,7 +13,7 @@
     speedBonus: 2,
     /* brain-v3.0: 8000 ms bonus window, 4-difficulty bank (600 questions).
        Blueprint covers all 12 cells with 10 slots; expert gets riddles+logic.
-       See docs/BRAIN-TWISTER-QUESTION-BANK.md. */
+       The 600-question bank is bundled locally in js/data/questions.js. */
     speedThresholdMs: 8000,
     rulesVersion: 'brain-v3.0',
     blueprint: [
