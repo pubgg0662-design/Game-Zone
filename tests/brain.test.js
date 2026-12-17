@@ -81,8 +81,8 @@ test('question selection is random but never repeats inside a round', () => {
 });
 
 test('every round follows the blueprint: 10 unique questions, easier to harder, fair category mix', () => {
-  const expectedCounts = { numbers: 3, logic: 3, riddles: 4 };
-  const expectedDifficulty = { 1: 3, 2: 4, 3: 3 };
+  const expectedCounts = { numbers: 3, logic: 4, riddles: 3 };
+  const expectedDifficulty = { 1: 3, 2: 3, 3: 2, 4: 2 };
   for (let seed = 1; seed <= 60; seed++) {
     const { engine } = make(fakeClock(0), seed);
     const items = [];
@@ -101,7 +101,7 @@ test('every round follows the blueprint: 10 unique questions, easier to harder, 
     });
     assert.deepEqual(counts, expectedCounts, 'category mix in seed ' + seed);
     assert.deepEqual(levels, expectedDifficulty, 'difficulty mix in seed ' + seed);
-    assert.equal(items[items.length - 1].difficulty, 3, 'round ends on a hard question');
+    assert.equal(items[items.length - 1].difficulty, 4, 'round ends on an expert question');
   }
   // Across many rounds the pool actually rotates.
   const seenIds = new Set();
@@ -175,7 +175,7 @@ test('answer validation: correct earns base plus speed bonus, wrong earns zero',
 
 test('speed bonus boundary: 8000 ms earns the bonus, 8001 ms does not', () => {
   assert.equal(cfg.speedThresholdMs, 8000, 'Phase 3 balancing value');
-  assert.equal(cfg.rulesVersion, 'brain-v2.1');
+  assert.equal(cfg.rulesVersion, 'brain-v3.0');
   assert.equal(scoring.questionPoints(0, cfg), 10);
   assert.equal(scoring.questionPoints(8000, cfg), 10);
   assert.equal(scoring.questionPoints(8001, cfg), 8);
