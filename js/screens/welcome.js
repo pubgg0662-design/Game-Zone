@@ -57,6 +57,12 @@
       playerLine = 'Add a nickname or play as guest.';
     }
 
+    var finePrint = GZ.ui.isAndroid()
+      ? '<span>' + GZ.art.icon('clock') + 'A round takes about a minute</span>'
+      : '<span>' + GZ.art.icon('check') + 'No internet needed</span>' +
+        '<span>' + GZ.art.icon('users') + 'No sign-in</span>' +
+        '<span>' + GZ.art.icon('clock') + 'A round takes about a minute</span>';
+
     var noticeHtml = notices.length
       ? '<p class="note">' + GZ.art.icon('info') + '<span>' + GZ.ui.esc(notices.join(' ')) + '</span></p>'
       : '';
@@ -71,7 +77,10 @@
       '<div class="lampstrip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>' +
       '<p class="kicker">Offline arcade · school exhibition</p>' +
       '<h1 class="wordmark" id="welcome-title">GAMEZONE</h1>' +
-      '<p class="welcome__lede">Four quick games on one laptop. Play a round, post a score, then let the next visitor try to beat it.</p>' +
+      '<p class="welcome__lede">' + GZ.ui.platformCopy(
+        'Four quick games on one laptop. Play a round, post a score, then let the next visitor try to beat it.',
+        'Four quick games in one app. Play a round, post a score, then let the next visitor try to beat it.'
+      ) + '</p>' +
       '<div class="player-bar" data-player-state="' + (summary ? (ach.eligible ? 'complete' : 'partial') : 'none') + '">' +
       '<div class="player-bar__who">' +
       '<span class="player-bar__label">' + (summary ? 'Now playing' : 'Visitor') + '</span>' +
@@ -82,17 +91,19 @@
       (summary ? 'Switch visitor' : 'Enter nickname') + '</button>' +
       '</div>' +
       '<div class="welcome__actions">' +
-      '<a class="btn btn--primary btn--large" href="#/games">Press start <span class="key">Enter</span></a>' +
+      '<a class="btn btn--primary btn--large" href="#/games">' + GZ.ui.platformCopy(
+        'Press start <span class="key">Enter</span>',
+        'Tap to start'
+      ) + '</a>' +
       '<a class="btn btn--ghost" href="#/board">See high scores</a>' +
       '</div>' +
-      '<p class="welcome__fine">' +
-      '<span>' + GZ.art.icon('check') + 'No internet needed</span>' +
-      '<span>' + GZ.art.icon('users') + 'No sign-in</span>' +
-      '<span>' + GZ.art.icon('clock') + 'A round takes about a minute</span>' +
-      '</p>' +
+      '<p class="welcome__fine">' + finePrint + '</p>' +
       '<div class="welcome__notice" data-notice>' + noticeHtml + '</div>' +
       '</div>' +
-      '<aside class="cabinet" aria-label="Your best scores on this laptop">' +
+      '<aside class="cabinet" aria-label="' + GZ.ui.platformCopy(
+        'Your best scores on this laptop',
+        'Your best scores on this device'
+      ) + '">' +
       '<div class="cabinet__lamps" aria-hidden="true">' +
       '<i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>' +
       '<div class="cabinet__screen">' +

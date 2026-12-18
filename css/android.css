@@ -1,0 +1,341 @@
+body.platform-android::before,
+body.platform-android::after {
+  position: fixed;
+  inset-inline: 0;
+  z-index: 1000;
+  content: "";
+  pointer-events: none;
+  background: var(--paper);
+}
+
+body.platform-android::before {
+  top: 0;
+  height: env(safe-area-inset-top, 0px);
+}
+
+body.platform-android::after {
+  bottom: 0;
+  height: env(safe-area-inset-bottom, 0px);
+}
+
+body.platform-android .shell {
+  padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px))
+    max(var(--gutter), env(safe-area-inset-right, 0px));
+}
+
+body.platform-android .site-header__inner {
+  height: calc(var(--header-h) + env(safe-area-inset-top, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px))
+    max(var(--gutter), env(safe-area-inset-right, 0px));
+}
+
+body.platform-android .site-footer__inner {
+  padding: 10px max(var(--gutter), env(safe-area-inset-right, 0px))
+    calc(10px + env(safe-area-inset-bottom, 0px))
+    max(var(--gutter), env(safe-area-inset-left, 0px));
+}
+
+body.platform-android .stage {
+  min-height: 100dvh;
+}
+
+body.platform-android .stage-bar {
+  padding: max(9px, env(safe-area-inset-top, 0px))
+    max(clamp(12px, 2.4vw, 30px), env(safe-area-inset-right, 0px))
+    9px
+    max(clamp(12px, 2.4vw, 30px), env(safe-area-inset-left, 0px));
+}
+
+body.platform-android .stage-body {
+  padding: clamp(12px, 2.2vh, 26px)
+    max(clamp(12px, 2.6vw, 36px), env(safe-area-inset-right, 0px))
+    max(clamp(14px, 2.4vh, 28px), env(safe-area-inset-bottom, 0px))
+    max(clamp(12px, 2.6vw, 36px), env(safe-area-inset-left, 0px));
+}
+
+body.platform-android dialog.gz-dialog {
+  max-height: calc(100svh - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+}
+
+@supports (height: 100dvh) {
+  body.platform-android dialog.gz-dialog {
+    max-height: calc(100dvh - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  }
+}
+
+body.platform-android button,
+body.platform-android .btn,
+body.platform-android .back-link {
+  min-height: 48px;
+  touch-action: manipulation;
+}
+
+body.platform-android .stage-bar .tool-btn {
+  min-width: 48px;
+}
+
+body.platform-android .nick-input,
+body.platform-android .player-dialog__list button,
+body.platform-android .board__check {
+  min-height: 48px;
+}
+
+body.platform-android .answer,
+body.platform-android .flagoption {
+  min-height: 48px;
+}
+
+body.platform-android .visitor-chip {
+  min-height: 48px;
+}
+
+body.platform-android .brief {
+  padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+}
+
+body.platform-android .brief__actions {
+  position: fixed;
+  inset-inline: 0;
+  bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  z-index: 20;
+  padding: 10px max(12px, env(safe-area-inset-right, 0px)) 10px
+    max(12px, env(safe-area-inset-left, 0px));
+  border-top: 1px solid var(--line-soft);
+  background: var(--paper);
+}
+
+body.platform-android .brief__actions > .back-link,
+body.platform-android .brief__actions-right > .dim {
+  display: none;
+}
+
+body.platform-android .brief__actions-right {
+  width: 100%;
+}
+
+body.platform-android .brief__actions-right .btn {
+  width: 100%;
+  justify-content: center;
+}
+
+body.platform-android .board {
+  gap: 12px;
+  padding-block: 12px 20px;
+}
+
+body.platform-android .board .page-head {
+  gap: 10px;
+  padding-bottom: 12px;
+}
+
+body.platform-android .board .page-head__text {
+  gap: 6px;
+}
+
+body.platform-android .board .page-head h1 {
+  font-size: clamp(1.7rem, 5vw, 2rem);
+}
+
+body.platform-android .board .page-head p {
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+body.platform-android .board__grid,
+body.platform-android .board__main,
+body.platform-android .board__panel {
+  min-width: 0;
+  max-width: 100%;
+}
+
+body.platform-android .board__grid {
+  gap: 12px;
+}
+
+body.platform-android .board__panel {
+  padding: 10px;
+}
+
+body.platform-android .board__panel-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: flex-start;
+  gap: 8px;
+  padding-bottom: 8px;
+}
+
+body.platform-android .board__panel-head h2,
+body.platform-android .progress-board__head h2 {
+  font-size: 1.125rem;
+}
+
+body.platform-android .board__panel-head p,
+body.platform-android .progress-board__head p {
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+body.platform-android .board__panel-head .tabs {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+  padding: 4px;
+}
+
+body.platform-android .board__panel-head .tab {
+  grid-column: span 2;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 6px;
+  font-size: 0.875rem;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+body.platform-android .board__panel-head .tab:nth-child(4) {
+  grid-column: 2 / span 2;
+}
+
+body.platform-android .board__panel-head .tab:nth-child(5) {
+  grid-column: 4 / span 2;
+}
+
+body.platform-android .board__panel-head .tab[aria-pressed="true"] {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+body.platform-android .board [data-board-table],
+body.platform-android .board [data-board-table] .table-wrap {
+  min-width: 0;
+  max-width: 100%;
+}
+
+body.platform-android .board [data-board-table] .table-wrap {
+  overflow: visible;
+}
+
+body.platform-android .board .android-rank-cards,
+body.platform-android .board .android-progress-cards {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+body.platform-android .board .android-rank-cards > li,
+body.platform-android .board .android-progress-cards > li {
+  min-width: 0;
+}
+
+body.platform-android .board .android-rank-card {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-sm);
+  background: var(--paper);
+}
+
+body.platform-android .board .android-rank-card__top {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+body.platform-android .board .android-rank-card__rank {
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+body.platform-android .board .android-rank-card__score {
+  color: var(--ink);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+body.platform-android .board .android-rank-card__score span {
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+body.platform-android .board .android-rank-card__name {
+  min-width: 0;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+body.platform-android .board .android-rank-card__name .tag {
+  white-space: nowrap;
+}
+
+body.platform-android .board .android-rank-card__meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 10px;
+}
+
+body.platform-android .board .android-rank-card__meta p {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 5px;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+
+body.platform-android .board .android-rank-card__meta b {
+  color: var(--ink);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+body.platform-android .board .progress-board {
+  padding: 10px;
+  gap: 8px;
+}
+
+@media (min-width: 700px) {
+  body.platform-android .board__panel-head .tabs {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  body.platform-android .board__panel-head .tab,
+  body.platform-android .board__panel-head .tab:nth-child(4),
+  body.platform-android .board__panel-head .tab:nth-child(5) {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 380px) {
+  body.platform-android .board .board__panel {
+    padding: 8px;
+  }
+
+  body.platform-android .board .android-rank-card {
+    padding: 9px 10px;
+  }
+
+  body.platform-android .board .android-rank-card__meta {
+    gap: 4px 6px;
+  }
+}
