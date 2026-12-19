@@ -237,6 +237,38 @@
     syncChrome();
   }
 
+  function handleAndroidBack() {
+    var dialog = document.querySelector('#dialog-root dialog[open]');
+    if (dialog) {
+      dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
+      return 'handled';
+    }
+
+    var route = parseRoute();
+    if (route.name === 'play') {
+      document.dispatchEvent(new KeyboardEvent('keydown', {
+        key: 'Escape',
+        bubbles: true,
+        cancelable: true
+      }));
+      if (!document.querySelector('#dialog-root dialog[open]')) go('#/games');
+      return 'handled';
+    }
+    if (route.name === 'how') {
+      go('#/games');
+      return 'handled';
+    }
+    if (route.name === 'games' || route.name === 'board') {
+      go('#/welcome');
+      return 'handled';
+    }
+    if (route.name === 'results') {
+      go('#/games');
+      return 'handled';
+    }
+    return 'exit';
+  }
+
   function toggleSound() {
     var next = !GZ.store.sound;
     GZ.store.setSound(next);
@@ -316,6 +348,7 @@
     openPlayerDialog: openPlayerDialog,
     startNewVisitor: startNewVisitor,
     ensureVisitor: ensureVisitor,
+    handleAndroidBack: handleAndroidBack,
     syncChrome: syncChrome,
     get pendingResult() {
       return pendingResult;

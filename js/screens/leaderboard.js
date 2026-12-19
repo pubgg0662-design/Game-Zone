@@ -40,7 +40,8 @@
       '<div class="page-head__text">' +
       '<p class="kicker">High scores</p>' +
       '<h1 id="board-title">The board</h1>' +
-      '<p>Each board shows up to ' + limit + ' players. A game board ranks by best score in that game. The overall board only includes players with a saved best in all four games. Scores stay on this laptop.</p>' +
+      '<p>Each board shows up to ' + limit + ' players. A game board ranks by best score in that game. The overall board only includes players with a saved best in all four games. ' +
+      GZ.ui.platformCopy('Scores stay on this laptop.', 'Scores stay on this device.') + '</p>' +
       '</div>' +
       '<div class="select__meta"><span class="chip">' + (summary && !ach.eligible ? 'Partial total' : 'Your total') + '</span>' +
       '<b>' + (summary ? ach.total : '—') + '</b><span class="dim">/ 400</span>' +
@@ -93,6 +94,45 @@
         (row.isGuest ? ' <span class="tag">Guest</span>' : '') + '</td>';
     }
 
+    function cardPlayerName(row) {
+      return '<p class="android-rank-card__name">' + GZ.ui.esc(row.nickname) +
+        (row.isGuest && row.nickname !== GZ.config.GUEST_NICKNAME
+          ? ' <span class="tag" aria-label="Guest player">Guest</span>'
+          : '') + '</p>';
+    }
+
+    function rankedCards(rows, scoreMax, dateLabel) {
+      return '<ol class="android-rank-cards">' + rows.map(function (row) {
+        return '<li><article class="android-rank-card">' +
+          '<div class="android-rank-card__top">' +
+          '<span class="android-rank-card__rank">Rank ' + row.rank + '</span>' +
+          '<strong class="android-rank-card__score">' + row.score + '<span> / ' + scoreMax + '</span></strong>' +
+          '</div>' +
+          cardPlayerName(row) +
+          '<div class="android-rank-card__meta">' +
+          '<p><span>Time</span><b>' + GZ.ui.esc(GZ.ui.fmtDuration(row.durationMs)) + '</b></p>' +
+          '<p><span>' + dateLabel + '</span><b>' + GZ.ui.esc(GZ.ui.relTime(row.achievedAt)) + '</b></p>' +
+          '</div>' +
+          '</article></li>';
+      }).join('') + '</ol>';
+    }
+
+    function progressCards(rows) {
+      return '<ol class="android-progress-cards">' + rows.map(function (row) {
+        return '<li><article class="android-rank-card android-rank-card--progress">' +
+          '<div class="android-rank-card__top">' +
+          '<span class="android-rank-card__rank">In progress</span>' +
+          '<strong class="android-rank-card__score">' + row.partialTotal + '<span> / 400</span></strong>' +
+          '</div>' +
+          cardPlayerName(row) +
+          '<div class="android-rank-card__meta">' +
+          '<p><span>Games</span><b>' + row.gamesPlayed + ' of 4</b></p>' +
+          '<p><span>Missing</span><b>' + GZ.ui.esc(row.missingGames.map(function (id) { return SHORT[id]; }).join(', ')) + '</b></p>' +
+          '</div>' +
+          '</article></li>';
+      }).join('') + '</ol>';
+    }
+
     function emptyState(title, text, href, cta) {
       return '<div class="empty">' + GZ.art.icon('trophy') +
         '<h3>' + GZ.ui.esc(title) + '</h3><p>' + GZ.ui.esc(text) + '</p>' +
@@ -112,6 +152,8 @@
           'A player needs a best score in Memory, Reflex, Brain and Flag to enter the overall board.',
           '#/games', 'Choose a game'
         );
+      } else if (GZ.ui.isAndroid()) {
+        tableWrap.innerHTML = rankedCards(rows, 400, 'Completed');
       } else {
         tableWrap.innerHTML = head([
           { label: 'Rank' }, { label: 'Player' }, { label: 'Total', right: true }, { label: 'Time' }, { label: 'Completed' }
@@ -137,17 +179,18 @@
         '<div class="progress-board__head">' +
         '<h2>In progress</h2>' +
         '<p>Partial totals are not ranked on the overall board. Each player below is still missing a best score in at least one game.</p>' +
-        '</div>' +
-        '<div class="table-wrap">' +
-        head([{ label: 'Player' }, { label: 'Games' }, { label: 'Missing' }, { label: 'Partial total', right: true }]) +
-        pending.map(function (row) {
-          return '<tr>' +
-            playerCell(row) +
-            '<td>' + row.gamesPlayed + ' of 4</td>' +
-            '<td class="col-missing">' + GZ.ui.esc(row.missingGames.map(function (id) { return SHORT[id]; }).join(', ')) + '</td>' +
-            '<td class="col-score">' + row.partialTotal + '<span class="dim" style="font-size:11px;font-weight:600"> partial</span></td>' +
-            '</tr>';
-        }).join('') + '</tbody></table></div>';
+        '</div>' + (GZ.ui.isAndroid()
+          ? progressCards(pending)
+          : '<div class="table-wrap">' +
+            head([{ label: 'Player' }, { label: 'Games' }, { label: 'Missing' }, { label: 'Partial total', right: true }]) +
+            pending.map(function (row) {
+              return '<tr>' +
+                playerCell(row) +
+                '<td>' + row.gamesPlayed + ' of 4</td>' +
+                '<td class="col-missing">' + GZ.ui.esc(row.missingGames.map(function (id) { return SHORT[id]; }).join(', ')) + '</td>' +
+                '<td class="col-score">' + row.partialTotal + '<span class="dim" style="font-size:11px;font-weight:600"> partial</span></td>' +
+                '</tr>';
+            }).join('') + '</tbody></table></div>');
     }
 
     function paintGame(gameId) {
@@ -164,6 +207,10 @@
           'Play ' + SHORT[gameId] + ' to put the first name on this board.',
           '#/how/' + gameId, 'Play ' + SHORT[gameId]
         );
+        return;
+      }
+      if (GZ.ui.isAndroid()) {
+        tableWrap.innerHTML = rankedCards(rows, 100, 'Achieved');
         return;
       }
       tableWrap.innerHTML = head([
@@ -201,21 +248,39 @@
       GZ.audio.play('click');
       try {
         var backup = GZ.backupService.exportBackup();
-        var blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
-        var url = URL.createObjectURL(blob);
         var stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\..*$/, '').replace('T', '-');
+        var filename = 'gamezone-backup-' + stamp + '.json';
+        var contents = JSON.stringify(backup, null, 2);
+        if (GZ.native && typeof GZ.native.exportBackup === 'function') {
+          GZ.native.exportBackup(contents, filename).then(function () {
+            GZ.ui.announce('Backup is ready to save or share.');
+          }).catch(showExportError);
+          return;
+        }
+
+        var blob = new Blob([contents], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
         var link = document.createElement('a');
         link.href = url;
-        link.download = 'gamezone-backup-' + stamp + '.json';
+        link.download = filename;
         document.body.appendChild(link);
         link.click();
         link.remove();
         window.setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
         GZ.ui.announce('Backup file exported.');
       } catch (error) {
-        GZ.ui.announce('The backup could not be exported.');
+        showExportError(error);
       }
     });
+
+    function showExportError(error) {
+      GZ.ui.modal({
+        eyebrow: 'Export backup',
+        title: 'Export failed',
+        body: error && error.message ? error.message : 'The backup could not be exported.',
+        actions: [{ label: 'Close', value: 'close', variant: 'btn--primary' }]
+      });
+    }
 
     /* ---- Import ---- */
     var fileInput = root.querySelector('[data-import-file]');
@@ -309,7 +374,10 @@
       GZ.ui.modal({
         eyebrow: 'Data reset',
         title: 'Clear every visitor record?',
-        body: 'This removes all players, sessions, saved runs and best scores on this laptop, ready for a fresh exhibition. A JSON backup can keep a copy. Sound and motion settings stay.',
+        body: GZ.ui.platformCopy(
+          'This removes all players, sessions, saved runs and best scores on this laptop, ready for a fresh exhibition. A JSON backup can keep a copy. Sound and motion settings stay.',
+          'This removes all players, sessions, saved runs and best scores on this device. A JSON backup can keep a copy. Sound and motion settings stay.'
+        ),
         actions: [
           { label: 'Keep my data', value: 'cancel', variant: 'btn--primary' },
           { label: 'Clear everything', value: 'clear', variant: 'btn--ink' }

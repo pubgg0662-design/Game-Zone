@@ -7,6 +7,16 @@
     return typeof document !== 'undefined' ? document.getElementById('live') : null;
   }
 
+  function isAndroid() {
+    return typeof document !== 'undefined' &&
+      document.body &&
+      document.body.classList.contains('platform-android');
+  }
+
+  function platformCopy(browserText, androidText) {
+    return isAndroid() ? androidText : browserText;
+  }
+
   function esc(value) {
     return String(value === undefined || value === null ? '' : value)
       .replace(/&/g, '&amp;')
@@ -192,7 +202,10 @@
       '<div class="gz-dialog__panel">' +
       '<p class="kicker">Visitor</p>' +
       '<h2>Who is playing?</h2>' +
-      '<p>Add a nickname or initials. It stays on this laptop. No account needed. Do not use your full real name.</p>' +
+      '<p>' + platformCopy(
+        'Add a nickname or initials. It stays on this laptop. No account needed. Do not use your full real name.',
+        'Add a nickname or initials. It stays on this device.'
+      ) + '</p>' +
       '<form class="player-dialog__form" data-player-form novalidate>' +
       '<label class="player-dialog__label" for="gz-nickname">Nickname or initials</label>' +
       '<input class="nick-input" id="gz-nickname" name="nickname" type="text" maxlength="12" autocomplete="off" spellcheck="false" ' +
@@ -323,6 +336,8 @@
   }
 
   GZ.ui = {
+    isAndroid: isAndroid,
+    platformCopy: platformCopy,
     esc: esc,
     pad: pad,
     fmtTime: fmtTime,

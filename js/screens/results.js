@@ -54,7 +54,7 @@
 
     var saveWarning = result.persisted === false
       ? '<p class="note note--warn" data-save-warning role="alert">' + GZ.art.icon('info') +
-        '<span><strong>Not saved on this laptop.</strong> Local storage is blocked or full. This result is kept only until the page closes. Ask the supervisor to export a backup or free storage before closing.</span></p>'
+        '<span><strong>' + GZ.ui.platformCopy('Not saved on this laptop.', 'Not saved on this device.') + '</strong> Local storage is blocked or full. This result is kept only until the page closes. Ask the supervisor to export a backup or free storage before closing.</span></p>'
       : '';
 
     var rewardHtml;
@@ -84,7 +84,10 @@
       nicknameBlock =
         '<form class="initials-form" data-nickname-form novalidate>' +
         '<label class="initials-form__label" for="gz-result-nickname">Playing as Guest. Add a nickname for the board</label>' +
-        '<p class="initials-form__hint" id="gz-result-hint">One to 12 characters. Saved on this laptop only.</p>' +
+        '<p class="initials-form__hint" id="gz-result-hint">' + GZ.ui.platformCopy(
+          'One to 12 characters. Saved on this laptop only.',
+          'One to 12 characters. Saved on this device only.'
+        ) + '</p>' +
         '<div class="initials-form__row">' +
         '<input class="nick-input" id="gz-result-nickname" name="nickname" type="text" maxlength="12" ' +
         'autocomplete="off" spellcheck="false" placeholder="e.g. AKR" aria-describedby="gz-result-hint" aria-label="Your nickname, one to twelve characters">' +
@@ -128,7 +131,11 @@
       GZ.ui.tourneyCard() +
       (result.persisted === false
         ? ''
-        : '<p class="note">' + GZ.art.icon('info') + '<span><strong>Local scores.</strong> Rules v' + GZ.ui.esc(GZ.config.RULES_VERSION) + '. Records stay on this laptop and can be edited by anyone with device access.</span></p>') +
+        : '<p class="note">' + GZ.art.icon('info') + '<span><strong>Local scores.</strong> Rules v' + GZ.ui.esc(GZ.config.RULES_VERSION) + '. ' +
+          GZ.ui.platformCopy(
+            'Records stay on this laptop and can be edited by anyone with device access.',
+            'Records stay on this device and can be edited by anyone with device access.'
+          ) + '</span></p>') +
       '</aside>' +
       '</section></div>';
 

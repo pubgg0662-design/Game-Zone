@@ -1,7 +1,22 @@
 # Build tools and reports
-tools/
+!tools/
+tools/*
+!tools/stage-android.js
+!tools/build-android-apk.js
+!tools/prune-android-generated.js
 docs/*.md
 docs/screenshots/*.png
+
+# Capacitor Android build output
+node_modules/
+www/
+dist/
+android/.gradle/
+android/local.properties
+android/build/
+android/app/build/
+*.jks
+*.keystore
 
 # Project plan and design artifacts
 GAMEZONE_Offline_Arcade_Project_Plan.pdf
