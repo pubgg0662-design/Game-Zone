@@ -360,4 +360,5 @@
 
   GZ.audio.setEnabled(GZ.store.sound);
   render();
+  if (GZ.syncService && typeof GZ.syncService.start === 'function') GZ.syncService.start();
 })();

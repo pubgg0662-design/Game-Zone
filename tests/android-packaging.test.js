@@ -17,6 +17,47 @@ test('browser entry point does not load Android-only presentation', () => {
   assert.match(runtime, /capacitor\.isNativePlatform\(\)/);
 });
 
+test('Firestore compat scripts are local and CSP only allows Firestore API connections', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const vendor = fs.readFileSync(path.join(root, 'tools/vendor-firebase.js'), 'utf8');
+  const config = fs.readFileSync(path.join(root, 'js/sync-config.js'), 'utf8');
+
+  assert.match(html, /src="js\/vendor\/firebase-app-compat\.js"/);
+  assert.match(html, /src="js\/vendor\/firebase-auth-compat\.js"/);
+  assert.match(html, /src="js\/vendor\/firebase-firestore-compat\.js"/);
+  assert.match(html, /connect-src 'self' https:\/\/firestore\.googleapis\.com https:\/\/\*\.googleapis\.com/);
+  assert.doesNotMatch(html, /src="https?:\/\//);
+  assert.match(vendor, /firebase-app-compat\.js/);
+  assert.match(vendor, /firebase-firestore-compat\.js/);
+  const configContext = {};
+  vm.runInNewContext(config, configContext);
+  const syncConfig = configContext.GZ.syncConfig;
+  assert.equal(syncConfig.enabled, true);
+  assert.equal(syncConfig.collection, 'runs');
+  for (const name of ['projectId', 'apiKey', 'authDomain', 'appId']) {
+    assert.equal(typeof syncConfig[name], 'string');
+    assert.ok(syncConfig[name].trim(), `${name} is missing`);
+  }
+  for (const name of ['firebase-app-compat.js', 'firebase-auth-compat.js', 'firebase-firestore-compat.js']) {
+    assert.ok(fs.statSync(path.join(root, 'js/vendor', name)).size > 0, `${name} is missing`);
+  }
+});
+
+test('Firestore rules permit strict run reads and creates but deny mutation and deletion', () => {
+  const rules = fs.readFileSync(path.join(root, 'firestore.rules'), 'utf8');
+
+  assert.match(rules, /allow read: if true/);
+  assert.match(rules, /allow create: if/);
+  assert.match(rules, /request\.auth != null/);
+  assert.match(rules, /request\.resource\.data\.ownerUid == request\.auth\.uid/);
+  assert.match(rules, /keys\(\)\.hasAll/);
+  assert.match(rules, /keys\(\)\.hasOnly/);
+  assert.match(rules, /request\.resource\.data\.finalScore >= 0/);
+  assert.match(rules, /request\.resource\.data\.finalScore <= 100/);
+  assert.match(rules, /request\.resource\.data\.runId == runId/);
+  assert.match(rules, /allow update, delete: if false/);
+});
+
 test('Android presentation selectors are scoped to the Android body class', () => {
   const css = fs.readFileSync(path.join(root, 'css/android.css'), 'utf8');
   const selectorBlocks = css.split('{').slice(0, -1);
@@ -100,7 +141,10 @@ test('Android leaderboard uses compact responsive cards while browser tables sta
 
 test('debug build writes the requested GAMEZONE.apk filename', () => {
   const buildScript = fs.readFileSync(path.join(root, 'tools/build-android-apk.js'), 'utf8');
+  const gradle = fs.readFileSync(path.join(root, 'android/app/build.gradle'), 'utf8');
   assert.match(buildScript, /'GAMEZONE\.apk'/);
+  assert.match(gradle, /versionCode\s+2/);
+  assert.match(gradle, /versionName\s+"1\.1\.0"/);
 });
 
 test('Android keeps app data device-local and limits shared files to app cache', () => {

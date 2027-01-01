@@ -314,6 +314,21 @@ body.platform-android .board .progress-board {
   gap: 8px;
 }
 
+body.platform-android .board-sync {
+  width: 100%;
+  align-items: flex-start;
+  gap: 6px 9px;
+}
+
+body.platform-android .board-sync__view {
+  min-height: 44px;
+  padding-inline: 12px;
+}
+
+body.platform-android .board-sync__status {
+  align-self: center;
+}
+
 @media (min-width: 700px) {
   body.platform-android .board__panel-head .tabs {
     grid-template-columns: repeat(5, minmax(0, 1fr));

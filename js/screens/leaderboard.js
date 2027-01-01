@@ -20,6 +20,11 @@
     var ach = GZ.achievements.evaluate(summary ? summary.bests : {});
     var notices = GZ.store.notices;
     var activeBoard = 'overall';
+    var syncEnabled = !!(GZ.syncService && GZ.syncService.isConfigured());
+    var activeSource = syncEnabled ? 'shared' : 'device';
+    var sharedState = GZ.syncService && GZ.syncService.getSharedState
+      ? GZ.syncService.getSharedState()
+      : { players: [], bestScores: [] };
 
     var tabButtons = BOARDS.map(function (board) {
       return '<button class="tab" type="button" data-board="' + board.id + '" aria-pressed="' + (board.id === activeBoard ? 'true' : 'false') + '">' +
@@ -54,6 +59,15 @@
       '<div class="board__panel-head">' +
       '<div><h2 data-board-title>Overall board</h2><p data-board-sub>Best four scores added together. Top ' + limit + '.</p></div>' +
       '<div class="tabs" role="group" aria-label="Choose a leaderboard">' + tabButtons + '</div>' +
+      (syncEnabled
+        ? '<div class="board-sync" data-sync-controls>' +
+          '<div class="board-sync__views" role="group" aria-label="Choose score source">' +
+          '<button class="board-sync__view" type="button" data-sync-source="shared" aria-pressed="true">Shared</button>' +
+          '<button class="board-sync__view" type="button" data-sync-source="device" aria-pressed="false">This device</button>' +
+          '</div>' +
+          '<span class="board-sync__status" data-sync-status role="status" aria-live="polite">Loading shared board…</span>' +
+          '</div>'
+        : '') +
       '</div>' +
       '<div class="table-wrap" data-board-table></div>' +
       '</div>' +
@@ -82,6 +96,32 @@
     var titleEl = root.querySelector('[data-board-title]');
     var subEl = root.querySelector('[data-board-sub]');
     var tabs = Array.prototype.slice.call(root.querySelectorAll('[data-board]'));
+    var sourceButtons = Array.prototype.slice.call(root.querySelectorAll('[data-sync-source]'));
+    var statusEl = root.querySelector('[data-sync-status]');
+
+    function boardState() {
+      return activeSource === 'shared' && GZ.syncService.status === 'live'
+        ? sharedState
+        : GZ.db.getState();
+    }
+
+    function syncStatusText(snapshot) {
+      if (!syncEnabled) return '';
+      if (snapshot.status === 'offline') return 'Offline · local board';
+      if (snapshot.status === 'error') return 'Sync unavailable · local board';
+      if (snapshot.status === 'syncing') return snapshot.pending ? 'Syncing… · unverified' : 'Loading shared board · unverified';
+      if (snapshot.status === 'live') return snapshot.pending ? 'Syncing… · unverified' : 'Live board · unverified';
+      return 'Shared board unavailable · local board';
+    }
+
+    function updateSync(snapshot) {
+      if (!syncEnabled || !statusEl) return;
+      statusEl.textContent = syncStatusText(snapshot);
+      if (activeSource === 'shared') {
+        sharedState = snapshot.state;
+        paint();
+      }
+    }
 
     function head(cols) {
       return '<table class="score-table"><thead><tr>' + cols.map(function (col) {
@@ -141,7 +181,8 @@
     }
 
     function paintOverall() {
-      var state = GZ.db.getState();
+      var isShared = activeSource === 'shared' && GZ.syncService.status === 'live';
+      var state = boardState();
       var rows = GZ.leaderboard.overall(state, { limit: limit });
       titleEl.textContent = 'Overall board';
       subEl.textContent = 'Combined total of each player’s four best game scores. Showing up to ' + limit + ' complete players; incomplete players appear below.';
@@ -168,7 +209,7 @@
         }).join('') + '</tbody></table>';
       }
 
-      var pending = GZ.leaderboard.progress(state, { limit: limit });
+      var pending = isShared ? [] : GZ.leaderboard.progress(state, { limit: limit });
       if (!pending.length) {
         progressWrap.hidden = true;
         progressWrap.innerHTML = '';
@@ -194,7 +235,7 @@
     }
 
     function paintGame(gameId) {
-      var state = GZ.db.getState();
+      var state = boardState();
       var rows = GZ.leaderboard.game(state, gameId, { limit: limit });
       titleEl.textContent = SHORT[gameId] + ' board';
       subEl.textContent = 'Each player’s best ' + SHORT[gameId] + ' score. Faster runs rank higher when scores tie. Showing up to ' + limit + ' players.';
@@ -240,6 +281,18 @@
         GZ.audio.play('click');
         paint();
         GZ.ui.announce('Showing the ' + (BOARDS.filter(function (b) { return b.id === activeBoard; })[0] || {}).label + ' board.');
+      });
+    });
+
+    sourceButtons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        activeSource = button.getAttribute('data-sync-source');
+        sourceButtons.forEach(function (other) {
+          other.setAttribute('aria-pressed', other === button ? 'true' : 'false');
+        });
+        GZ.audio.play('click');
+        paint();
+        GZ.ui.announce(activeSource === 'shared' ? 'Showing the shared leaderboard.' : 'Showing scores saved on this device.');
       });
     });
 
@@ -386,7 +439,7 @@
         if (action !== 'clear') return;
         var result = GZ.backupService.resetAll();
         if (!result.ok) {
-          GZ.ui.announce('The data could not be cleared.');
+          GZ.ui.announce(result.error || 'The data could not be cleared.');
           return;
         }
         GZ.app.pendingResult = null;
@@ -395,6 +448,11 @@
       });
     });
 
+    if (syncEnabled) {
+      var stopWatching = GZ.syncService.watchLeaderboard(updateSync);
+      paint();
+      return { dispose: stopWatching };
+    }
     paint();
   }
 
