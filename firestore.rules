@@ -1,0 +1,63 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /runs/{runId} {
+      allow read: if true;
+
+      // Anonymous Auth binds a document to a Firebase UID, not to a verified
+      // game result. Clients can still fabricate scores or create more users.
+      allow create: if request.resource.data.keys().hasAll([
+          'runId', 'playerId', 'ownerUid', 'nickname', 'isGuest', 'gameId',
+          'finalScore', 'durationMs', 'completedAt', 'playerCreatedAt',
+          'rulesVersion', 'source'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'runId', 'playerId', 'ownerUid', 'nickname', 'isGuest', 'gameId',
+          'finalScore', 'durationMs', 'completedAt', 'playerCreatedAt',
+          'rulesVersion', 'source'
+        ])
+        && request.auth != null
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid is string
+        && request.resource.data.ownerUid.size() > 0
+        && request.resource.data.ownerUid.size() <= 128
+        && request.resource.data.runId == runId
+        && request.resource.data.runId is string
+        && request.resource.data.runId.size() > 0
+        && request.resource.data.runId.size() <= 128
+        && request.resource.data.playerId is string
+        && request.resource.data.playerId.size() > 0
+        && request.resource.data.playerId.size() <= 80
+        && request.resource.data.nickname is string
+        && request.resource.data.nickname.size() > 0
+        && request.resource.data.nickname.size() <= 12
+        && request.resource.data.isGuest is bool
+        && request.resource.data.gameId in ['memory', 'reflex', 'brain', 'flag']
+        && request.resource.data.finalScore is int
+        && request.resource.data.finalScore >= 0
+        && request.resource.data.finalScore <= 100
+        && request.resource.data.durationMs is int
+        && request.resource.data.durationMs >= 0
+        && request.resource.data.durationMs <= 86400000
+        && request.resource.data.completedAt is string
+        && request.resource.data.completedAt.matches(
+          '^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$'
+        )
+        && request.resource.data.playerCreatedAt is string
+        && request.resource.data.playerCreatedAt.matches(
+          '^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$'
+        )
+        && request.resource.data.rulesVersion is string
+        && request.resource.data.rulesVersion.size() > 0
+        && request.resource.data.rulesVersion.size() <= 64
+        && request.resource.data.source in ['android', 'pc'];
+
+      allow update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

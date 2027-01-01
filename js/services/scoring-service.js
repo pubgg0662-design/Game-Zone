@@ -13,7 +13,7 @@
 
   function submitRun(input) {
     if (!GZ.db) return { ok: false, error: 'Storage is not ready.' };
-    return GZ.db.mutate(function (doc) {
+    var result = GZ.db.mutate(function (doc) {
       if (!U.isPlainObject(input)) fail('Missing score data.');
       if (config.GAME_IDS.indexOf(input.gameId) === -1) fail('Game is not on the approved list.');
       if (typeof input.runId !== 'string' || !input.runId) fail('Run id is missing.');
@@ -82,6 +82,27 @@
         score: run.finalScore
       };
     });
+    if (result.ok && result.persisted && GZ.syncService && typeof GZ.syncService.enqueueRun === 'function') {
+      var savedPlayer = GZ.repos.players.get(GZ.db.getState(), result.value.playerId);
+      if (savedPlayer) {
+        GZ.syncService.enqueueRun({
+          runId: result.value.run.id,
+          playerId: savedPlayer.id,
+          nickname: savedPlayer.nickname,
+          isGuest: savedPlayer.guest === true,
+          gameId: result.value.run.gameId,
+          finalScore: result.value.run.finalScore,
+          durationMs: result.value.run.durationMs,
+          completedAt: result.value.run.completedAt,
+          playerCreatedAt: savedPlayer.createdAt,
+          rulesVersion: result.value.run.rulesVersion,
+          source: typeof GZ.syncService.getSource === 'function'
+            ? GZ.syncService.getSource()
+            : 'pc'
+        });
+      }
+    }
+    return result;
   }
 
   GZ.scoringService = { submitRun: submitRun };

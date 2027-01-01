@@ -190,7 +190,7 @@
 
   /* Clears every visitor record and score. Settings are kept. */
   function resetAll() {
-    return GZ.db.mutate(function (doc) {
+    var result = GZ.db.mutate(function (doc) {
       var active = GZ.repos.sessions.active(doc);
       if (active) GZ.repos.sessions.end(doc, active.id, U.wallIso());
       doc.players = [];
@@ -200,6 +200,14 @@
       doc.activeSessionId = null;
       return { reset: true };
     });
+    if (result.ok && GZ.syncService && typeof GZ.syncService.clearQueue === 'function' &&
+        !GZ.syncService.clearQueue()) {
+      return {
+        ok: false,
+        error: 'Local records were cleared, but the pending shared-sync queue could not be cleared.'
+      };
+    }
+    return result;
   }
 
   GZ.backupService = {

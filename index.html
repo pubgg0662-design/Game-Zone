@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'self' blob:; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://firestore.googleapis.com https://*.googleapis.com; media-src 'self' blob:; form-action 'self'">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#F2E9DA">
 <title>GAMEZONE — Offline Arcade</title>
@@ -62,6 +62,10 @@
 
 <script defer src="js/core/config.js"></script>
 <script defer src="js/core/util.js"></script>
+<script defer src="js/sync-config.js"></script>
+<script defer src="js/vendor/firebase-app-compat.js"></script>
+<script defer src="js/vendor/firebase-auth-compat.js"></script>
+<script defer src="js/vendor/firebase-firestore-compat.js"></script>
 <script defer src="js/art.js"></script>
 <script defer src="js/data/questions.js"></script>
 <script defer src="js/data/countries.js"></script>
@@ -91,6 +95,7 @@
 <script defer src="js/services/leaderboard-service.js"></script>
 <script defer src="js/services/player-service.js"></script>
 <script defer src="js/services/scoring-service.js"></script>
+<script defer src="js/services/sync-service.js"></script>
 <script defer src="js/services/backup-service.js"></script>
 <script defer src="js/store.js"></script>
 <script defer src="js/audio.js"></script>

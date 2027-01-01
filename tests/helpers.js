@@ -8,6 +8,7 @@ const ROOT = path.join(__dirname, '..');
 const FILES = [
   'js/core/config.js',
   'js/core/util.js',
+  'js/sync-config.js',
   'js/art.js',
   'js/data/questions.js',
   'js/data/countries.js',
@@ -37,6 +38,7 @@ const FILES = [
   'js/services/leaderboard-service.js',
   'js/services/player-service.js',
   'js/services/scoring-service.js',
+  'js/services/sync-service.js',
   'js/services/backup-service.js'
 ];
 
@@ -46,6 +48,13 @@ function freshGZ() {
   });
   globalThis.GZ = {};
   FILES.forEach((file) => require(path.join(ROOT, file)));
+  Object.assign(globalThis.GZ.syncConfig, {
+    enabled: false,
+    projectId: '',
+    apiKey: '',
+    authDomain: '',
+    appId: ''
+  });
   return globalThis.GZ;
 }
 
