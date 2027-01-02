@@ -47,7 +47,7 @@
       '<p class="select__visitor">' + (summary
         ? 'Playing as <b>' + GZ.ui.esc(summary.player.nickname) + '</b>.'
         : 'Nobody here yet. A guest visit starts when you start a game. <button class="link-btn" type="button" data-open-player>Enter a nickname</button>') +
-      '</p></div>' +
+      '</p><p class="note">' + GZ.art.icon('info') + '<span>' + GZ.ui.esc(GZ.ui.scoreSharingNotice()) + '</span></p></div>' +
       '<div class="select__meta">' +
       '<span class="chip">' + (summary && !ach.eligible ? 'Partial total' : 'Best total') + '</span>' +
       '<b>' + ach.total + '</b><span class="dim">/ 400</span>' +

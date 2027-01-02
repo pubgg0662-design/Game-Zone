@@ -100,7 +100,7 @@ test('Android hides home promotional badges and renders the footer device copy',
   assert.match(welcome, /Four quick games in one app/);
   assert.match(welcome, /GZ\.ui\.isAndroid\(\)/);
   assert.match(runtime, /data-android-copy/);
-  assert.match(html, /data-android-copy="Scores stay on this device\."/);
+  assert.match(html, /data-android-copy="Play offline\. With sharing enabled, nicknames and scores can sync when online\."/);
 });
 
 test('Android home start copy is touch-specific while browser keyboard copy remains', () => {

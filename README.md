@@ -23,7 +23,7 @@ The application uses HTML, CSS, and vanilla JavaScript. Game logic and required 
 - Combined score out of **400**, based on the best score in each game.
 - Achievement levels based on combined score.
 - Individual-game and overall leaderboards.
-- Local data persistence.
+- Local data persistence and an optional shared leaderboard that syncs completed scores when online.
 - Backup export, validation, import, and reset.
 - Bundled flag artwork, fonts, and question data.
 - Sound controls, instructions, results, and replay.
@@ -118,12 +118,14 @@ Automated tests verify the behaviours covered by the test suite. They do not rep
 
 ## Offline operation
 
-The application includes its game scripts, question data, fonts, and artwork locally. Core gameplay is designed to operate without an internet connection. The local server is used to serve the application files; it does not provide an online multiplayer or synchronised leaderboard service.
+The application includes its game scripts, question data, fonts, and artwork locally. Core gameplay is designed to operate without an internet connection. The local server serves the application files. With shared leaderboard sync enabled, the application queues completed runs locally and uses Firebase Firestore to share them when internet access is available. Core gameplay remains offline-capable.
 
 ## Data storage and privacy
 
 - Player records, scores, settings, and leaderboard data are stored in the current browser profile on the current device.
-- Data is not synchronised between devices or uploaded to a cloud leaderboard.
+- Shared leaderboard sync is enabled in the distributed configuration. Completed runs can upload the nickname (or guest label), score, game, timing and version information, source platform, and identifiers for the run, player and anonymous Firebase account. Other players can view shared scores; use a nickname rather than a real name.
+- Offline runs queue for sync after reconnecting. Selecting the **This device** leaderboard view changes the display only; it does not disable score sharing.
+- Reset clears records and pending uploads on this device, not scores already shared.
 - Clearing browser data or using a different browser profile may make existing records unavailable.
 - Backup export and import are provided for transferring or preserving local records.
 - Nicknames, initials, or guest identities should be used instead of personal contact information.

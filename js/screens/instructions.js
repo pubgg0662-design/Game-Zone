@@ -79,6 +79,7 @@
       '<div class="brief__title"><h1 id="brief-title">' + GZ.ui.esc(game.name) + '</h1>' +
       (hasBest ? '<span class="chip chip--soft">Your best ' + best + ' / 100</span>' : '') + '</div>' +
       '<p class="brief__objective">' + GZ.ui.esc(game.objective) + '</p>' +
+      '<p class="note">' + GZ.art.icon('info') + '<span>' + GZ.ui.esc(GZ.ui.scoreSharingNotice()) + '</span></p>' +
       '<h2 class="brief__subhead">How to play</h2>' +
       '<ul class="rules">' + rules + '</ul>' +
       '<h2 class="brief__subhead">Controls</h2>' +
