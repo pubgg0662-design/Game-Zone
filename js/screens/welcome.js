@@ -98,6 +98,7 @@
       '<a class="btn btn--ghost" href="#/board">See high scores</a>' +
       '</div>' +
       '<p class="welcome__fine">' + finePrint + '</p>' +
+      '<p class="note">' + GZ.art.icon('info') + '<span>' + GZ.ui.esc(GZ.ui.scoreSharingNotice()) + '</span></p>' +
       '<div class="welcome__notice" data-notice>' + noticeHtml + '</div>' +
       '</div>' +
       '<aside class="cabinet" aria-label="' + GZ.ui.platformCopy(

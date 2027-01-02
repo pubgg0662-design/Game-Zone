@@ -46,7 +46,8 @@
       '<p class="kicker">High scores</p>' +
       '<h1 id="board-title">The board</h1>' +
       '<p>Each board shows up to ' + limit + ' players. A game board ranks by best score in that game. The overall board only includes players with a saved best in all four games. ' +
-      GZ.ui.platformCopy('Scores stay on this laptop.', 'Scores stay on this device.') + '</p>' +
+      GZ.ui.esc(GZ.ui.scoreSharingNotice()) +
+      (syncEnabled ? ' The This device view does not turn off sharing.' : '') + '</p>' +
       '</div>' +
       '<div class="select__meta"><span class="chip">' + (summary && !ach.eligible ? 'Partial total' : 'Your total') + '</span>' +
       '<b>' + (summary ? ach.total : '—') + '</b><span class="dim">/ 400</span>' +
@@ -83,8 +84,8 @@
       '<input type="file" accept="application/json,.json" data-import-file hidden>' +
       '</div>' +
       '<label class="board__check"><input type="checkbox" data-reduce-motion' + (GZ.store.reducedMotion === 'reduce' ? ' checked' : '') + '> Reduce motion</label>' +
-      '<button class="btn btn--small btn--quiet" type="button" data-reset>' + GZ.art.icon('trash') + 'Reset all data</button>' +
-      '<p>Backups are JSON files. An import is checked in full before anything changes. Reset clears players, runs and best scores. Sound and motion settings stay.</p>' +
+      '<button class="btn btn--small btn--quiet" type="button" data-reset>' + GZ.art.icon('trash') + 'Reset device data</button>' +
+      '<p>Backups are JSON files. An import is checked in full before anything changes. Reset clears local players, runs, best scores and pending uploads. Already-shared scores remain on the shared board. Sound and motion settings stay.</p>' +
       '<p>' + (GZ.store.storageAvailable ? 'Local storage is working in this browser.' : 'This browser blocked storage. Scores cannot be saved after the page closes.') + '</p>' +
       '</div>' +
       '</aside>' +
@@ -426,14 +427,11 @@
       GZ.audio.play('click');
       GZ.ui.modal({
         eyebrow: 'Data reset',
-        title: 'Clear every visitor record?',
-        body: GZ.ui.platformCopy(
-          'This removes all players, sessions, saved runs and best scores on this laptop, ready for a fresh exhibition. A JSON backup can keep a copy. Sound and motion settings stay.',
-          'This removes all players, sessions, saved runs and best scores on this device. A JSON backup can keep a copy. Sound and motion settings stay.'
-        ),
+        title: 'Clear visitor records on this device?',
+        body: 'This removes local players, sessions, saved runs, best scores and pending uploads. Already-shared scores remain on the shared board. A JSON backup can keep a local copy. Sound and motion settings stay.',
         actions: [
           { label: 'Keep my data', value: 'cancel', variant: 'btn--primary' },
-          { label: 'Clear everything', value: 'clear', variant: 'btn--ink' }
+          { label: 'Clear device data', value: 'clear', variant: 'btn--ink' }
         ]
       }).result.then(function (action) {
         if (action !== 'clear') return;
@@ -443,7 +441,7 @@
           return;
         }
         GZ.app.pendingResult = null;
-        GZ.ui.announce('All visitor records cleared.');
+        GZ.ui.announce('Visitor records on this device cleared.');
         opts.reload();
       });
     });

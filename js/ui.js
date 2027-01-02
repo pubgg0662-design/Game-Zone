@@ -17,6 +17,14 @@
     return isAndroid() ? androidText : browserText;
   }
 
+  function scoreSharingNotice() {
+    var sharing = GZ.syncService && GZ.syncService.isConfigured();
+    return 'You can play offline. ' + (sharing
+      ? 'Your nickname and completed scores can appear on the shared leaderboard when you reconnect or play online. '
+      : 'Scores are saved on this device. ') +
+      'Use a nickname, not your real name.';
+  }
+
   function esc(value) {
     return String(value === undefined || value === null ? '' : value)
       .replace(/&/g, '&amp;')
@@ -202,14 +210,11 @@
       '<div class="gz-dialog__panel">' +
       '<p class="kicker">Visitor</p>' +
       '<h2>Who is playing?</h2>' +
-      '<p>' + platformCopy(
-        'Add a nickname or initials. It stays on this laptop. No account needed. Do not use your full real name.',
-        'Add a nickname or initials. It stays on this device.'
-      ) + '</p>' +
+      '<p id="gz-player-privacy">' + esc(scoreSharingNotice()) + '</p>' +
       '<form class="player-dialog__form" data-player-form novalidate>' +
       '<label class="player-dialog__label" for="gz-nickname">Nickname or initials</label>' +
       '<input class="nick-input" id="gz-nickname" name="nickname" type="text" maxlength="12" autocomplete="off" spellcheck="false" ' +
-      'placeholder="e.g. AKR" aria-describedby="gz-nickname-hint gz-nickname-error" data-nickname>' +
+      'placeholder="e.g. AKR" aria-describedby="gz-player-privacy gz-nickname-hint gz-nickname-error" data-nickname>' +
       '<p class="player-dialog__hint" id="gz-nickname-hint">One to 12 characters. Letters, numbers, spaces, dots, hyphens, underscores or apostrophes. Leave empty to play as guest.</p>' +
       '<p class="player-dialog__error" id="gz-nickname-error" data-error role="alert" hidden></p>' +
       '<div class="gz-dialog__actions">' +
@@ -338,6 +343,7 @@
   GZ.ui = {
     isAndroid: isAndroid,
     platformCopy: platformCopy,
+    scoreSharingNotice: scoreSharingNotice,
     esc: esc,
     pad: pad,
     fmtTime: fmtTime,
